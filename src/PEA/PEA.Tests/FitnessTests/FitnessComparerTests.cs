@@ -109,6 +109,22 @@ namespace Pea.Tests.FitnessTests
         }
 
         [Fact]
+        public void GivenNullLevel_WhenConstructed_ThenDebugAssertFails()
+        {
+            Action create = () => new FitnessComparer(new Objective(0), null!);
+
+            create.Should().Throw<DebugAssertException>();
+        }
+
+        [Fact]
+        public void GivenNullLeadingLevel_WhenConstructedWithPareto_ThenDebugAssertFails()
+        {
+            Action create = () => new FitnessComparer(new TotalCriterion[] { new Objective(0), null! }, new Pareto(new Objective(1), new Objective(2)));
+
+            create.Should().Throw<DebugAssertException>();
+        }
+
+        [Fact]
         public void GivenNoLevels_WhenConstructed_ThenDebugAssertFails()
         {
             Action create = () => new FitnessComparer();

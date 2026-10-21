@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Text;
 
 namespace Pea.Fitness.Implementation
 {
@@ -17,6 +15,7 @@ namespace Pea.Fitness.Implementation
         { 
             Debug.Assert(levels != null);
             Debug.Assert(levels.Length > 0);
+            Debug.Assert(!levels.Any(l => l == null));
 
             _levels = levels;
             FitnessLength = _levels.Max(l => l.MaxIndex) + 1;
@@ -27,6 +26,8 @@ namespace Pea.Fitness.Implementation
             Debug.Assert(leadingLevels != null);
             Debug.Assert(leadingLevels.Length > 0);
             Debug.Assert(lastLevel != null);
+            Debug.Assert(!leadingLevels.Any(l => l == null));
+
 
             _levels = new Criterion[leadingLevels.Length + 1];
             Array.Copy(leadingLevels, _levels, leadingLevels.Length);
@@ -61,12 +62,7 @@ namespace Pea.Fitness.Implementation
 
         internal bool AreEquivalent(ReadOnlySpan<double> x, ReadOnlySpan<double> y)
         {
-            for (int i = 0; i < _levels.Length; i++)
-            {
-                if (!_levels[i].AreEquivalent(x, y)) return false;
-            }
-
-            return true;
+            return Criterion.AllAreEquivalent(x, y, _levels);
         }
     }
 }

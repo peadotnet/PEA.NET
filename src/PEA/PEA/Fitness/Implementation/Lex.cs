@@ -8,7 +8,7 @@ namespace Pea.Fitness.Implementation
     {
         internal override int MaxIndex { get; }
 
-        private TotalCriterion[] _levels;
+        private readonly TotalCriterion[] _levels;
 
         internal Lex(params TotalCriterion[] levels)
         {
@@ -38,12 +38,7 @@ namespace Pea.Fitness.Implementation
 
         internal override bool AreEquivalent(ReadOnlySpan<double> x, ReadOnlySpan<double> y)
         {
-            for (int i = 0; i < _levels.Length; i++)
-            {
-                if (!_levels[i].AreEquivalent(x, y)) return false;
-            }
-
-            return true;
+            return Criterion.AllAreEquivalent(x, y, _levels);
         }
     }
 }
