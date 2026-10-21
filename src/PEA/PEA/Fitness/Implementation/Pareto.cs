@@ -8,7 +8,7 @@ namespace Pea.Fitness.Implementation
     {
         internal override int MaxIndex { get; }
 
-        private TotalCriterion[] _members;
+        private readonly TotalCriterion[] _members;
 
         internal Pareto(params TotalCriterion[] members)
         {
@@ -41,12 +41,7 @@ namespace Pea.Fitness.Implementation
 
         internal override bool AreEquivalent(ReadOnlySpan<double> x, ReadOnlySpan<double> y)
         {
-            for (int i = 0; i < _members.Length; i++)
-            {
-                if (!_members[i].AreEquivalent(x, y)) return false;
-            }
-
-            return true;
+            return Criterion.AllAreEquivalent(x, y, _members);
         }
     }
 }
