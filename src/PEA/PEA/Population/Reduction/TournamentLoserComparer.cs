@@ -7,7 +7,7 @@ namespace Pea.Population.Reduction
 	{
 		public int Compare(EntityBase x, EntityBase y)
 		{
-			return x.Fitness.TournamentLoser.CompareTo(y.Fitness.TournamentLoser);
+			return x.TournamentLoser.CompareTo(y.TournamentLoser);
 		}
 	}
 }

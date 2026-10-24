@@ -26,7 +26,7 @@ namespace Pea.Population.Replacement
 
             var entityToAdd = (offspring.Count > 1 && FitnessComparer.Dominates(offspring[0].Fitness, offspring[1].Fitness)) ? offspring[1] : offspring[0];
 
-            if (!entityToAdd.Fitness.IsLethal())
+            if (!entityToAdd.IsLethal)
             {
                 targetPopulation.Add(entityToAdd);
                 inserted.Add(entityToAdd);

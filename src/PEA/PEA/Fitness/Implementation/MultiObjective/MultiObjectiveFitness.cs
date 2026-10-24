@@ -10,8 +10,6 @@ namespace Pea.Fitness.Implementation.MultiObjective
         public IReadOnlyList<double> Value { get; }
         public double ConstraintViolation { get; }
         public bool IsValid { get; set; }
-        public int TournamentWinner { get; set; }
-        public int TournamentLoser { get; set; }
 
         #region Fields used in NSGA algorithm
         public int DominationCount { get; set; }
@@ -24,8 +22,6 @@ namespace Pea.Fitness.Implementation.MultiObjective
         {
             Value = ImmutableArray.Create<double>(values);
             ConstraintViolation = constraintViolation;
-            TournamentLoser = 0;
-            TournamentWinner = 0;
         }
 
         public bool IsEquivalent(IFitness other)

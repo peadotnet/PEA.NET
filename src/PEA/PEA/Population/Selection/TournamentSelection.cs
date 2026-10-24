@@ -77,16 +77,17 @@ namespace Pea.Population.Selection
                 index = Random.GetInt(0, entities.Count);
                 var next = entities[index];
                 var comparisonResult = FitnessComparer.Compare(best.Fitness, next.Fitness);
+
                 if (comparisonResult > 0)
                 {
-                    next.Fitness.TournamentWinner++;
-                    best.Fitness.TournamentLoser++;
+                    next.TournamentWinner++;
+                    best.TournamentLoser++;
                     best = next;
                 }
                 else
 				{
-                    best.Fitness.TournamentWinner++;
-                    next.Fitness.TournamentLoser++;
+                    best.TournamentWinner++;
+                    next.TournamentLoser++;
 				}
             }
 
