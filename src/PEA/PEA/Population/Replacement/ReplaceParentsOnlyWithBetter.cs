@@ -20,10 +20,10 @@ namespace Pea.Population.Replacement
 
 			if (offspring.Count == 0) return inserted;
 
-			var entityToRemove = FitnessComparer.Dominates(parents[0].Fitness, parents[1].Fitness) ? parents[0] : parents[1];
-			var entityToAdd = (offspring.Count > 1 && FitnessComparer.Dominates(offspring[0].Fitness, offspring[1].Fitness)) ? offspring[1] : offspring[0];
+			var entityToRemove = FitnessComparer.Compare(parents[0], parents[1]) == 1 ? parents[0] : parents[1];
+			var entityToAdd = (offspring.Count > 1 && FitnessComparer.Compare(offspring[0], offspring[1]) == 1) ? offspring[1] : offspring[0];
 
-			if (FitnessComparer.Dominates(entityToRemove.Fitness, entityToAdd.Fitness))
+			if (FitnessComparer.Compare(entityToRemove, entityToAdd) == 1)
 			{
 				targetPopulation.Add(entityToAdd);
 				inserted.Add(entityToAdd);

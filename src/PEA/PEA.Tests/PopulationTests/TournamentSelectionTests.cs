@@ -16,7 +16,7 @@ namespace Pea.Tests.PopulationTests
             random.GetInt(0, 2).Returns(0, 1);
             var parameters = Substitute.For<IParameterSet>();
             parameters.GetValue(Pea.Population.ParameterNames.TournamentSize).Returns(2);
-            var selection = new TournamentSelection(random, TestComparers.AllMaximized(), parameters);
+            var selection = new TournamentSelection(random, TestComparers.AllMaximized(1), parameters);
 
             return selection.Select(new EntityList(new[] { incumbent, challenger }), 1)[0];
         }
