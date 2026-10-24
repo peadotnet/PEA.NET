@@ -105,7 +105,7 @@ namespace Pea.Engine
             bool anyMerged = false;
             for(int e = 0; e < entities.Count; e++)
             {
-                if (entities[e].Fitness.IsLethal()) continue;
+                if (entities[e].IsLethal) continue;
 
                 bool merged = Algorithm.FitnessComparer.MergeToBests(Algorithm.Population.Bests, entities[e]);
                 if (merged)
