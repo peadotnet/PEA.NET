@@ -61,5 +61,19 @@ namespace Pea.Tests.PopulationTests
 
             selected.Should().BeSameAs(incumbent);
         }
+
+        [Fact]
+        public void GivenEqualFitness_WhenSelectingOne_ThenNeitherCounterChanges()
+        {
+            var incumbent = TestEntities.WithFitness(1.0);
+            var challenger = TestEntities.WithFitness(1.0);
+
+            SelectOneOfTwo(incumbent, challenger);
+
+            incumbent.TournamentWinner.Should().Be(0);
+            incumbent.TournamentLoser.Should().Be(0);
+            challenger.TournamentWinner.Should().Be(0);
+            challenger.TournamentLoser.Should().Be(0);
+        }
     }
 }

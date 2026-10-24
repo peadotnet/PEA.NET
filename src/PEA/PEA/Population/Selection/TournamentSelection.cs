@@ -84,7 +84,7 @@ namespace Pea.Population.Selection
                     best.TournamentLoser++;
                     best = next;
                 }
-                else
+                else if (comparisonResult < 0)
 				{
                     best.TournamentWinner++;
                     next.TournamentLoser++;
