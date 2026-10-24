@@ -33,7 +33,7 @@ namespace Pea.Population.Replacement
             for (int i = 1; i < size; i++)
             {
                 index = Random.GetInt(0, entities.Count);
-                var comparisonResult = FitnessComparer.Compare(entities[worst].Fitness, entities[index].Fitness);
+                var comparisonResult = FitnessComparer.Compare(entities[worst], entities[index]);
                 if (comparisonResult < 0)
                 {
                     worst = index;

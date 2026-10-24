@@ -23,6 +23,6 @@ namespace Pea.Tests.TestInfrastructure
 
     internal static class TestComparers
     {
-        internal static IFitnessComparer AllMaximized() => new ParetoComparerWithConstraintViolationReduction();
+        internal static IFitnessComparer AllMaximized(int objectiveCount) => new ParetoComparerWithConstraintViolationReduction();
     }
 }

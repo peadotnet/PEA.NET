@@ -6,6 +6,12 @@ namespace Pea.Fitness.Implementation.MultiObjective
     public class ParetoComparerWithConstraintViolationReduction : IFitnessComparer
     {
         /// <inheritdoc/>
+        public int Compare(EntityBase x, EntityBase y)
+        {
+            return Compare(x.Fitness, y.Fitness);
+        }
+
+        /// <inheritdoc/>
         public int Compare(IFitness x, IFitness y)
         {
             if (ConstraintsAreViolated(x, y)) return CompareConstraintViolations(x, y);
@@ -45,7 +51,7 @@ namespace Pea.Fitness.Implementation.MultiObjective
                     break;
                 }
 
-                switch (Compare(bests[i].Fitness, entity.Fitness))
+                switch (Compare(bests[i], entity))
                 {
                     case -1:
                         hasToBeAdded = false;
@@ -65,7 +71,7 @@ namespace Pea.Fitness.Implementation.MultiObjective
         }
 
         /// <inheritdoc/>
-        public bool Dominates(IFitness x, IFitness y)
+        private bool Dominates(IFitness x, IFitness y)
         {
             var dominates = false;
 
