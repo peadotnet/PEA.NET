@@ -11,13 +11,14 @@ namespace Pea.Tests.AlgorithmTests
     public class AlgorithmBaseTests
     {
         [Fact]
+        [Trait("Category", "Slow")]
         public async Task SlowCreator_InitPopulation_ShouldReturnEmpty()
         {
             var optimizer = Optimizer.Create();
             optimizer.Settings.AddSubProblem("POS", new SlowScenario());
             optimizer.Settings.WithEntityType<TestEntity>().WithEvaluation<TestEvaluation>();
             optimizer.Settings.StopWhen().TimeoutElapsed(20000);                
-            optimizer.SetParameter(Algorithm.ParameterNames.PopulationInitTimeout, 10000);
+            optimizer.SetParameter(Algorithm.ParameterNames.PopulationInitTimeout, 250);
             optimizer.SetParameter(Engine.ParameterNames.IslandsCount, 1);
 
             var stopWatch = new Stopwatch();
@@ -25,7 +26,7 @@ namespace Pea.Tests.AlgorithmTests
             var result = await optimizer.Run(new TestInitData());
             stopWatch.Stop();
 
-            stopWatch.ElapsedMilliseconds.Should().BeLessThan(11000);
+            stopWatch.ElapsedMilliseconds.Should().BeLessThan(2000);
             result.BestSolutions.Should().HaveCount(0);
 
         }
@@ -51,7 +52,7 @@ namespace Pea.Tests.AlgorithmTests
 
             public EntityBase CreateEntity()
             {
-                Thread.Sleep(1000);
+                Thread.Sleep(100);
                 return null;
             }
 

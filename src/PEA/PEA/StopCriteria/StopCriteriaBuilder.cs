@@ -93,8 +93,11 @@ namespace Pea.StopCriteria
             return When(criteria);
         }
 
-        public StopCriteriaBuilder FitnessLimitExceeded(IFitness fitnessLimit)
+        public StopCriteriaBuilder FitnessLimitExceeded(params double[] fitnessLimit)
         {
+            if (fitnessLimit == null) throw new ArgumentNullException(nameof(fitnessLimit));
+            if (fitnessLimit.Length == 0) throw new ArgumentException($"The {nameof(fitnessLimit)} must contain at least one value.");
+
             var criteria = new FitnessLimitExceededStopCriteria(fitnessLimit);
             return When(criteria);
         }

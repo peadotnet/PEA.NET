@@ -1,12 +1,14 @@
-﻿using System;
+﻿using Pea.Entity;
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 
 namespace Pea.Fitness.Implementation
 {
-    internal sealed class FitnessComparer
+    internal sealed class FitnessComparer : IFitnessComparer
     {
-        internal bool IsMultiObjective { get; }
+        public bool IsMultiObjective { get; }
         internal int FitnessLength { get; }
 
         private readonly Criterion[] _levels;
@@ -44,6 +46,11 @@ namespace Pea.Fitness.Implementation
             IsMultiObjective = true;
         }
 
+        public int Compare(EntityBase x, EntityBase y)
+        {
+            return Compare(x.FitnessValues, y.FitnessValues);
+        }
+
         public int Compare(ReadOnlySpan<double> x, ReadOnlySpan<double> y)
         {
             int result = 0;
@@ -63,6 +70,57 @@ namespace Pea.Fitness.Implementation
         internal bool AreEquivalent(ReadOnlySpan<double> x, ReadOnlySpan<double> y)
         {
             return Criterion.AllAreEquivalent(x, y, _levels);
+        }
+
+        /// <inheritdoc/>
+        public bool MergeToBests(IList<EntityBase> bests, EntityBase entity)
+        {
+            bool hasToBeAdded = true;
+
+            for (int i = bests.Count - 1; i >= 0; i--)
+            {
+                if (AreEquivalent(bests[i].FitnessValues, entity.FitnessValues))
+                {
+                    hasToBeAdded = false;
+                    break;
+                }
+
+                switch (Compare(bests[i], entity))
+                {
+                    case -1:
+                        hasToBeAdded = false;
+                        break;
+                    case 1:
+                        bests.RemoveAt(i);
+                        break;
+                }
+            }
+
+            if (hasToBeAdded)
+            {
+                bests.Add(entity);
+            }
+
+            return hasToBeAdded;
+        }
+
+        internal static FitnessComparer CreateAllMaximized(int length)
+        {
+            Debug.Assert(length > 0);
+
+            if (length == 1)
+            {
+                return new FitnessComparer(new Objective(0));
+            }
+            else
+            {
+                var members = new TotalCriterion[length];
+                for (int i = 0; i < length; i++)
+                {
+                    members[i] = new Objective(i);
+                }
+                return new FitnessComparer(new Pareto(members));
+            }
         }
     }
 }

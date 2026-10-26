@@ -17,6 +17,7 @@
                 .SetParameter(Algorithm.ParameterNames.PopulationSize, TripsCount / 10)
                 .SetParameter(Chromosome.ParameterNames.MutationProbability, 0.1)
                 .SetParameter(Population.ParameterNames.TournamentSize, 2)
+                .SetParameter(Algorithm.ParameterNames.FitnessLength, 2)
                 .SetParameter("ProblemSize", TripsCount)
                 .SetParameter(Engine.ParameterNames.IslandsCount, 1);// Math.Floor(Math.Sqrt(TripsCount)));
 
