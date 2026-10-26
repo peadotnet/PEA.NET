@@ -16,7 +16,6 @@ namespace Pea.Configuration.Implementation
         public List<PeaSettingsNamedValue> ParameterSet { get; set; } = new List<PeaSettingsNamedValue>();
         public MigrationStrategy MigrationStrategy { get; set; }
         public Type EntityType { get; set; } = typeof(EntityBase);
-        public Type Fitness { get; set; } = typeof(ParetoMultiobjective);
         public Type Evaluation { get; set; }
         public Type Random { get; set; } = typeof(FastRandom);
         public int Seed { get; set; } = 0;
@@ -39,7 +38,6 @@ namespace Pea.Configuration.Implementation
             {
                 MigrationStrategy = this.MigrationStrategy,
                 EntityType = this.EntityType,
-                Fitness = this.Fitness,
                 Evaluation = this.Evaluation,
                 Random = this.Random,
                 StopCriteria = this.StopCriteria,

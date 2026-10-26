@@ -1,5 +1,6 @@
 using Pea.Entity;
 using Pea.Fitness;
+using Pea.Fitness.Implementation;
 using Pea.Fitness.Implementation.MultiObjective;
 
 namespace Pea.Tests.TestInfrastructure
@@ -23,6 +24,6 @@ namespace Pea.Tests.TestInfrastructure
 
     internal static class TestComparers
     {
-        internal static IFitnessComparer AllMaximized(int objectiveCount) => new ParetoComparerWithConstraintViolationReduction();
+        internal static IFitnessComparer AllMaximized(int objectiveCount) => FitnessComparer.CreateAllMaximized(objectiveCount);
     }
 }

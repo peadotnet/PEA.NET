@@ -3,6 +3,7 @@ using Pea.Chromosome;
 using Pea.Configuration.Implementation;
 using Pea.Entity;
 using Pea.Fitness;
+using Pea.Fitness.Implementation;
 using Pea.Migration;
 using Pea.Population;
 using Pea.Population.Replacement;
@@ -28,8 +29,9 @@ namespace Pea.Engine
             if (seed == 0) seed = islandKey.GetHashCode() + Environment.TickCount;
 			var random = (IRandom)Activator.CreateInstance(settings.Random, seed);
 
-			var fitness = (IFitnessFactory)Activator.CreateInstance(settings.Fitness);
-			var fitnessComparer = fitness.GetFitnessComparer();
+            var fitnessComparer = FitnessComparer.CreateAllMaximized(parameterSet.GetInt(Algorithm.ParameterNames.FitnessLength));
+
+            //var fitnessComparer = fitness.GetFitnessComparer();
 
 			var engine = new IslandEngine(random, settings, parameterSet);
 

@@ -51,8 +51,7 @@ namespace PEA_TSP_Example
             optimizer.Settings.WithRestartStrategy(new UnchangedMeanRestartStrategy());
             optimizer.SetParameter("TestParameter", 42.0);
 
-            var fitnessLimit = new MultiObjectiveFitness(new double[] { -7545 });
-            optimizer.Settings.StopWhen().FitnessLimitExceeded(fitnessLimit)
+            optimizer.Settings.StopWhen().FitnessLimitExceeded(-7545)
                 .Or().IterationsReached(100 * 1000 * 45);       //.TimeoutElapsed(300000);
 
             optimizer.SetParameter(Pea.Engine.ParameterNames.IslandsCount, 1);

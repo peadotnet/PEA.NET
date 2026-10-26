@@ -1,6 +1,4 @@
 ﻿using FluentAssertions;
-using NSubstitute;
-using Pea.Fitness;
 using Pea.StopCriteria;
 using Pea.StopCriteria.Implementation;
 using Xunit;
@@ -32,11 +30,9 @@ namespace Pea.Tests
         [Fact]
         public void StopCriteriaBuilder_BuildComplex_ShouldReturnTree()
         {
-            var fitness = Substitute.For<IFitness>();
-
             var builder = StopCriteriaBuilder
                 .StopWhen().TimeoutElapsed(100000)
-                .And().FitnessLimitExceeded(fitness)
+                .And().FitnessLimitExceeded(1.0)
                 .Or().TimeoutElapsed(600000);
 
             var result = builder.Build();
@@ -53,13 +49,11 @@ namespace Pea.Tests
         [Fact]
         public void StopCriteriaBuilder_BuildComplexWithParenthesis_ShouldReturnTree()
         {
-            var fitness = Substitute.For<IFitness>();
-
             var builder = StopCriteriaBuilder
                 .StopWhen().TimeoutElapsed(600000)
                 .Or(s =>
                     s.TimeoutElapsed(100000)
-                    .And().FitnessLimitExceeded(fitness)
+                    .And().FitnessLimitExceeded(1.0)
                 );
 
             var result = builder.Build();
