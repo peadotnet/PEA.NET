@@ -13,9 +13,7 @@ namespace Pea.Entity
 
 
         private double[]? _fitness;
-        internal ReadOnlySpan<double> FitnessValues => _fitness;
-
-        public IFitness Fitness { get; private set; }
+        public ReadOnlySpan<double> FitnessValues => _fitness;
 
         public bool IsLethal { get; internal set; }
 
@@ -69,7 +67,6 @@ namespace Pea.Entity
         public void SetFitness(IFitness fitness)
 		{
             fitness.Entity = this;
-            this.Fitness = fitness;
 
             if (_fitness == null) _fitness = new double[fitness.Value.Count];
 

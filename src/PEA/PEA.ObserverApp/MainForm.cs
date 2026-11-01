@@ -178,7 +178,7 @@ namespace PEA.TestFormApp
             }
             else
             {
-                var best = args.BestEntities[0].Fitness.Value[0];
+                var best = args.BestEntities[0].FitnessValues[0];
                 var statistics = args.FitnessStatistics;
                 var mean = statistics.StatisticVariables[0].Mean;
 
@@ -196,7 +196,7 @@ namespace PEA.TestFormApp
 
             if (state.BestEntities.Count < 1) return;
 
-            var best = state.BestEntities[0].Fitness.Value[0];
+            var best = state.BestEntities[0].FitnessValues[0];
             var statistics = state.FitnessStatistics;
             var mean = statistics.StatisticVariables[0].Mean;
 

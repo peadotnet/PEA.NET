@@ -48,7 +48,7 @@ namespace Pea.Population
         {
             entity.IndexInPopulation = Entities.Count;
             Entities.Add((EntityBase)entity);
-            FitnessStatistics.Add(entity.Fitness?.Value);
+            FitnessStatistics.Add(entity.FitnessValues);
         }
 
 		public void Remove(EntityBase entity)
@@ -58,7 +58,7 @@ namespace Pea.Population
             lastEntity.IndexInPopulation = entity.IndexInPopulation;
             Entities[entity.IndexInPopulation] = lastEntity;
             Entities.RemoveAt(lastIndex);
-            FitnessStatistics.Remove(entity.Fitness.Value);
+            FitnessStatistics.Remove(entity.FitnessValues);
         }
 
         public void RemoveAt(int index)
@@ -68,25 +68,25 @@ namespace Pea.Population
             var lastEntity = Entities[lastIndex];
             lastEntity.IndexInPopulation = index;
             Entities[index] = lastEntity;
-            FitnessStatistics.Remove(entity.Fitness.Value);
+            FitnessStatistics.Remove(entity.FitnessValues);
             Entities.RemoveAt(lastIndex);
         }
 
         public void Replace(EntityBase entity)
         {
             var index = entity.IndexInPopulation;
-            FitnessStatistics.Remove(Entities[index].Fitness.Value);
+            FitnessStatistics.Remove(Entities[index].FitnessValues);
             Entities[index] = entity;
-            FitnessStatistics.Add(entity.Fitness.Value);
+            FitnessStatistics.Add(entity.FitnessValues);
         }
 
         public void Replace(int indexToReplace, EntityBase newEntity)
         {
             var entityToReplace = Entities[indexToReplace];
-            FitnessStatistics.Remove(entityToReplace.Fitness.Value);
+            FitnessStatistics.Remove(entityToReplace.FitnessValues);
             newEntity.IndexInPopulation = indexToReplace;
             Entities[indexToReplace] = newEntity;
-            FitnessStatistics.Add(newEntity.Fitness.Value);
+            FitnessStatistics.Add(newEntity.FitnessValues);
         }
 
         public void Sort(IComparer<EntityBase> comparer)

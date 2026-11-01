@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+﻿using System;
 
 namespace Pea.Util.Statistics
 {
@@ -29,9 +29,9 @@ namespace Pea.Util.Statistics
 			}
 		}
 
-		public void Add(IReadOnlyList<double> values)
+		public void Add(ReadOnlySpan<double> values)
 		{
-			if (values == null) return; // throw new System.NullReferenceException(nameof(values));
+			if (values.IsEmpty) return;
 
 			for (int i = 0; i < StatisticVariables.Length; i++)
 			{
@@ -46,11 +46,11 @@ namespace Pea.Util.Statistics
 			}
 		}
 
-		public void Remove(IReadOnlyList<double> values)
+		public void Remove(ReadOnlySpan<double> values)
 		{
-			if (values == null) throw new System.NullReferenceException(nameof(values));
+            if (values.IsEmpty) return;
 
-			for (int i = 0; i < StatisticVariables.Length; i++)
+            for (int i = 0; i < StatisticVariables.Length; i++)
 			{
                 if (double.IsNormal(values[i]))
                 {

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+﻿using System;
 
 namespace Pea.Util.Statistics
 {
@@ -9,7 +9,7 @@ namespace Pea.Util.Statistics
 
 		RunningVariance this[int index] { get; set;}
 
-		void Add(IReadOnlyList<double> values);
-		void Remove(IReadOnlyList<double> values);
+		void Add(ReadOnlySpan<double> values);
+		void Remove(ReadOnlySpan<double> values);
 	}
 }
