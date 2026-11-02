@@ -1,16 +1,12 @@
 ﻿using Pea;
 using Pea.Configuration.Scenarios;
-using Pea.Entity;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 
 namespace PEA_VehicleScheduling_Example
 {
     class Program
     {
-        private static VSEvaluation Evaluation { get; set; }
-
         static void Main(string[] args)
         {
             var tripList = TripLoader.LoadTrips(@"Data/Trips_Szeged.csv");
@@ -98,20 +94,6 @@ namespace PEA_VehicleScheduling_Example
             Console.ReadLine();
 
 
-        }
-
-        private static IList<EntityBase> Evaluate(IList<EntityBase> entitylist)
-        {
-            var result = new List<EntityBase>();
-            foreach (var entity in entitylist)
-            {
-                var entityWithKey = new Dictionary<MultiKey, EntityBase>();
-                entityWithKey.Add(VSEvaluation.Key, entity);
-                var decodedEntity = Evaluation.Decode(VSEvaluation.Key, entityWithKey);
-                if (decodedEntity != null) result.Add(decodedEntity);
-            }
-
-            return result;
         }
     }
 }

@@ -24,11 +24,11 @@ namespace PEA_TSP_Example
             TSPPoints = ((TSPInitData) initData).TSPPoints;
         }
 
-        public override EntityBase Decode(MultiKey islandKey, Dictionary<MultiKey, EntityBase> entities)
+        protected override bool TryEvaluate(EntityBase entity, Span<double> fitness)
         {
             double totalDistance = 0.0;
-            var entity = entities[Key] as TSPEntity;
-            var chromosome = entity.Chromosomes[Key[0]] as PermutationChromosome;
+            var tspEntity = (TSPEntity)entity;
+            var chromosome = tspEntity.Chromosomes[Key[0]] as PermutationChromosome;
             var firstPoint = TSPPoints[chromosome.Genes[0]];
             var previousPoint = firstPoint;
 
@@ -36,20 +36,19 @@ namespace PEA_TSP_Example
             {
                 var point = TSPPoints[chromosome.Genes[i]];
                 totalDistance += GetDistance(previousPoint, point);
-                entity.Phenotype.Add(previousPoint);
+                tspEntity.Phenotype.Add(previousPoint);
                 previousPoint = point;
             }
 
             totalDistance += GetDistance(previousPoint, firstPoint);
-            entity.Phenotype.Add(previousPoint);
+            tspEntity.Phenotype.Add(previousPoint);
 
-            MultiObjectiveFitness fitness = new MultiObjectiveFitness(new double[] { -1 * totalDistance });
-            entity.SetFitness(fitness);
-            entity.TotalDistance = totalDistance;
+            fitness[0] = -1 * totalDistance; 
+            tspEntity.TotalDistance = totalDistance;
 
             EntityCount++;
 
-            return entity;
+            return true;
         }
 
         public double GetDistance(SpatialPoint point1, SpatialPoint point2)
@@ -57,11 +56,6 @@ namespace PEA_TSP_Example
             var latitudeDifference = point2.Latitude - point1.Latitude;
             var longitudeDifference = point2.Longitude - point1.Longitude;
             return Math.Sqrt(latitudeDifference * latitudeDifference + longitudeDifference * longitudeDifference);
-        }
-
-        public override IList<EntityBase> Combine(MultiKey islandKey, Dictionary<MultiKey, EntityBase> entities)
-        {
-            return new List<EntityBase>() { entities[Key] } ;
         }
     }
 }

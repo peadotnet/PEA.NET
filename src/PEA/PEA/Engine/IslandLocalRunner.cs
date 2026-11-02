@@ -12,7 +12,8 @@ namespace Pea.Engine
 	{
 		EvaluationBase Evaluator;
 		MultiKey Key;
-		public IEngine Engine;
+        int FitnessLength;
+        public IEngine Engine;
 
 		public event NewEntitiesMergedToBestDelegate NewEntitiesMergedToBest;
 
@@ -28,6 +29,7 @@ namespace Pea.Engine
 				Key = new MultiKey(keys);
 
 				Engine = IslandEngineFactory.Create(Key, settings, settings.Seed);
+				FitnessLength = Engine.Parameters.GetInt(Algorithm.ParameterNames.FitnessLength);
 
 				AddCallbackEvents(Engine, settings.NewEntityMergedToBest);
 				if (launchTravelers != null) Engine.LaunchTravelers += launchTravelers;
@@ -81,9 +83,12 @@ namespace Pea.Engine
 
 			for (int i = 0; i < entityList.Count; i++)
 			{
-				var entityWithKey = new Dictionary<MultiKey, EntityBase> { { Key, entityList[i] } };
-				var decodedEntity = Evaluator.Decode(Key, entityWithKey);
-				if (decodedEntity != null) evaluatedEntities.Add(decodedEntity);
+				var entity = entityList[i];
+				Evaluator.Evaluate(entity, FitnessLength);
+				if (!entity.IsLethal) 
+				{ 
+					evaluatedEntities.Add(entity); 
+				}
 			}
 
 			return evaluatedEntities;
