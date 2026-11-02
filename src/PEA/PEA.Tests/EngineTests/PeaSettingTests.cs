@@ -16,12 +16,7 @@ namespace Pea.Tests.EngineTests
                 throw new System.NotImplementedException();
             }
 
-            public override EntityBase Decode(MultiKey islandKey, Dictionary<MultiKey, EntityBase> entities)
-            {
-                throw new System.NotImplementedException();
-            }
-
-            public override List<EntityBase> Combine(MultiKey islandKey, Dictionary<MultiKey, EntityBase> entities)
+            protected override bool TryEvaluate(EntityBase entity, System.Span<double> fitness)
             {
                 throw new System.NotImplementedException();
             }

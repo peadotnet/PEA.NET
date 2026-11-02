@@ -9,14 +9,10 @@ namespace Pea.Tests.AlgorithmTests
         {
         }
 
-        public override IList<EntityBase> Combine(MultiKey islandKey, Dictionary<MultiKey, EntityBase> entities)
+        protected override bool TryEvaluate(EntityBase entity, Span<double> fitness)
         {
-            return new List<EntityBase>();
-        }
-
-        public override EntityBase Decode(MultiKey islandKey, Dictionary<MultiKey, EntityBase> entities)
-        {
-            return new TestEntity(1);
+            fitness.Fill(0.0);
+            return true;
         }
 
         public override void Init(IEvaluationInitData initData)

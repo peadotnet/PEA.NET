@@ -3,7 +3,6 @@ using Pea.Chromosome;
 using Pea.Chromosome.Implementation.SortedSubset;
 using Pea.Entity;
 using Pea.Evaluation;
-using Pea.Fitness.Implementation.MultiObjective;
 using Pea.Util;
 using System;
 using System.Collections.Generic;
@@ -32,14 +31,14 @@ namespace PEA_VehicleScheduling_Example
             ConflictDetector.Init(initData);
         }
 
-        public override EntityBase Decode(MultiKey islandKey, Dictionary<MultiKey, EntityBase> entities)
+        protected override bool TryEvaluate(EntityBase entity, Span<double> fitness)
         {
             EntityCount++;
 
-            var entity = entities[Key] as VehicleSchedulingEntity;
-            var chromosome = entity.Chromosomes[Key[0]] as SortedSubsetChromosome;
+            var vsEntity = (VehicleSchedulingEntity)entity;
+            var chromosome = vsEntity.Chromosomes[Key[0]] as SortedSubsetChromosome;
 
-            entity.VehiclesCount = chromosome.Sections.Length;
+            vsEntity.VehiclesCount = chromosome.Sections.Length;
 
             for (int s = 0; s < chromosome.Sections.Length; s++)
             {
@@ -53,15 +52,14 @@ namespace PEA_VehicleScheduling_Example
                 {
                     if (ConflictDetector.ConflictDetected(chromosome.Sections[s][p], chromosome.Sections[s][p + 1]))
                     {
-                        throw new ApplicationException("Shit happend");
-                        //return null;    //hard conflict
+                        throw new ApplicationException("Unknown Error");
                     }
 
                     var trip1 = InitData.Trips[chromosome.Sections[s][p]];
                     var trip2 = InitData.Trips[chromosome.Sections[s][p + 1]];
 
                     double distance = InitData.GetDistance(trip1.LastStopId, trip2.FirstStopId);
-                    entity.TotalDeadMileage += distance;
+                    vsEntity.TotalDeadMileage += distance;
 
                     //if ((trip1.DepartureTime <= 720) && (!AMLastTime.HasValue || trip1.DepartureTime > AMLastTime)) AMLastTime = trip1.DepartureTime;
                     //if ((trip1.ArrivalTime >= 720) && (!PMFirstTime.HasValue || trip1.ArrivalTime < PMFirstTime)) PMFirstTime = trip1.ArrivalTime;
@@ -77,16 +75,16 @@ namespace PEA_VehicleScheduling_Example
                 //if (PMFirstTime.HasValue) entity.TotalActiveTime -= (PMFirstTime.Value - 720);
             }
 
-            var fitness0 = 1 / (1 + entity.TotalDeadMileage);
-            var fitness1 = 1 / (1 + (double)entity.VehiclesCount);
-            MultiObjectiveFitness fitness = new MultiObjectiveFitness(new double[] { fitness0, fitness1 });
-            
+            var fitness0 = 1 / (1 + vsEntity.TotalDeadMileage);
+            var fitness1 = 1 / (1 + (double)vsEntity.VehiclesCount);
+
+            fitness[0] = fitness0;
+            fitness[1] = fitness1;
+
             //fitness.Value[2] = 1 / (1 + (double) entity.TotalActiveTime);
             //GetAverageLengthOfLongSections(chromosome.Sections);
 
-            entity.SetFitness(fitness);
-
-            return entity;
+            return true;
         }
 
 
@@ -106,11 +104,6 @@ namespace PEA_VehicleScheduling_Example
             }
 
             return totalLength/(double)longSectionsCount;
-        }
-
-        public override IList<EntityBase> Combine(MultiKey islandKey, Dictionary<MultiKey, EntityBase> entities)
-        {
-            return new List<EntityBase>() { entities[Key] };
         }
     }
 }
