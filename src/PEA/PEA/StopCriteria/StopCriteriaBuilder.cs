@@ -1,5 +1,4 @@
-﻿using Pea.Fitness;
-using Pea.StopCriteria.Implementation;
+﻿using Pea.StopCriteria.Implementation;
 using System;
 
 namespace Pea.StopCriteria

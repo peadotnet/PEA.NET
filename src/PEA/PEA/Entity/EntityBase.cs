@@ -1,5 +1,4 @@
 ﻿using Pea.Chromosome;
-using Pea.Fitness;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -63,22 +62,5 @@ namespace Pea.Entity
 
             return clone;
         }
-
-        public void SetFitness(IFitness fitness)
-		{
-            fitness.Entity = this;
-
-            if (_fitness == null) _fitness = new double[fitness.Value.Count];
-
-            for (int i = 0; i < fitness.Value.Count; i++)
-            {
-                _fitness[i] = fitness.Value[i];
-            }
-
-            TournamentWinner = 0;
-            TournamentLoser = 0;
-
-            IsLethal = fitness.IsLethal();
-		}
     }
 }

@@ -1,6 +1,5 @@
 ﻿using Pea.Engine;
 using Pea.Entity;
-using Pea.Fitness;
 using Pea.Restart;
 using Pea.Rnd;
 using Pea.StopCriteria;
