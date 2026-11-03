@@ -2,7 +2,6 @@ using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using FluentAssertions;
-using Pea.Fitness.Implementation.MultiObjective;
 using Pea.Tests.TestInfrastructure;
 using Xunit;
 
@@ -49,13 +48,11 @@ namespace Pea.Tests.EntityTests
         }
 
         [Fact]
-        public void GivenFitnessObject_WhenFitnessIsSet_ThenItsValuesAreCopiedIntoTheBuffer()
+        public void GivenValues_WhenTestEntityIsCreatedWithThem_ThenFitnessValuesHoldThemInOrder()
         {
-            var entity = new PlainEntity();
+            var entity = TestEntities.WithFitness(1.0, 2.0, 3.0);
 
-            entity.SetFitness(new MultiObjectiveFitness(new[] { 3.0, 4.0 }));
-
-            entity.FitnessValues.ToArray().Should().Equal(3.0, 4.0);
+            entity.FitnessValues.ToArray().Should().Equal(1.0, 2.0, 3.0);
         }
 
         [Fact]

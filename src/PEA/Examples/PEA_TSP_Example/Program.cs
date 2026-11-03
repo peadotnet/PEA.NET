@@ -1,6 +1,5 @@
 ﻿using Pea;
 using Pea.Configuration.Scenarios;
-using Pea.Fitness.Implementation.MultiObjective;
 using Pea.Restart.Implementation;
 using Pea.Rnd;
 using System;

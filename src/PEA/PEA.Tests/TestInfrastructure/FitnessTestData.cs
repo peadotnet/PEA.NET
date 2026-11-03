@@ -1,7 +1,6 @@
 using Pea.Entity;
 using Pea.Fitness;
 using Pea.Fitness.Implementation;
-using Pea.Fitness.Implementation.MultiObjective;
 
 namespace Pea.Tests.TestInfrastructure
 {
@@ -17,7 +16,7 @@ namespace Pea.Tests.TestInfrastructure
         internal static PlainEntity WithFitness(params double[] values)
         {
             var entity = new PlainEntity();
-            entity.SetFitness(new MultiObjectiveFitness(values));
+            values.CopyTo(entity.PrepareFitness(values.Length));
             return entity;
         }
     }
