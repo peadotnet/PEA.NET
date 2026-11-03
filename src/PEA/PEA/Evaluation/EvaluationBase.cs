@@ -31,12 +31,12 @@ namespace Pea.Evaluation
 			{
 				if (double.IsNaN(fitness[i]))
 				{
-                    throw new InvalidOperationException($"{this.GetType().Name} should fill the fitness value[{i}]");
+                    throw new InvalidOperationException($"{GetType().Name}.TryEvaluate returned true without writing fitness element {i} of {fitness.Length}. Write every element, or return false to mark the entity as lethal.");
 				}
 
 				if (double.IsInfinity(fitness[i]))
 				{
-					throw new InvalidOperationException($"{this.GetType().Name} should fill the fitness [{i}] with finite value!");
+					throw new InvalidOperationException($"{GetType().Name}.TryEvaluate wrote a non-finite value to fitness element {i}. Fitness values must be finite; return false to mark the entity as lethal.");
                 }
 			}
         }
