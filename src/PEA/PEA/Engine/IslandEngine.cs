@@ -87,6 +87,8 @@ namespace Pea.Engine
                 _initialization = false;
             }
 
+            if (Algorithm.Population.Count == 0) return new StopDecision(true, "The population is empty: creating the entities timed out or every entity was lethal.");
+
             return Algorithm.RunOnce();
         }
 
@@ -105,8 +107,6 @@ namespace Pea.Engine
             bool anyMerged = false;
             for(int e = 0; e < entities.Count; e++)
             {
-                if (entities[e].IsLethal) continue;
-
                 bool merged = Algorithm.FitnessComparer.MergeToBests(Algorithm.Population.Bests, entities[e]);
                 if (merged)
                 {
@@ -158,6 +158,24 @@ namespace Pea.Engine
                 BestEntities = Algorithm.Population.Bests,
                 FitnessStatistics = Algorithm.Population.FitnessStatistics
             };
+        }
+
+        public void SetEvaluationCallback(EvaluationDelegate evaluationCallback)
+        {
+            if (evaluationCallback == null) throw new ArgumentNullException(nameof(evaluationCallback));
+
+            Algorithm.SetEvaluationCallback(entities => DropLethal(evaluationCallback(entities)));
+        }
+
+        private static IEntityList DropLethal(IEntityList entities)
+        {
+            var viable = new EntityList(entities.Count);
+            for (int i = 0; i < entities.Count; i++)
+            {
+                if (!entities[i].IsLethal) viable.Add(entities[i]);
+            }
+
+            return viable;
         }
     }
 }

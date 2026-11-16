@@ -1,11 +1,9 @@
-﻿using Pea.Configuration.Implementation;
-using Pea.Entity;
+﻿using Pea.Entity;
 using Pea.Fitness;
 using Pea.Population;
 using Pea.Rnd;
 using Pea.StopCriteria;
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -66,8 +64,9 @@ namespace Pea.Algorithm.Implementation
                 cancellationSource.Dispose();
             }
 
-            Evaluate(entityList);
-            Population.AddRange(entityList);
+            var evaluated = Evaluate(entityList);
+            Population.AddRange(evaluated);
+
             MergeToBests(Population);
         }
 
