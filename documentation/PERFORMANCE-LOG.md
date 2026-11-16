@@ -31,6 +31,7 @@ because they do not always agree — see 2026-09-29 below.
 | 2026-09-30 | `try/catch (Exception)` removed from `EntityCrossover.Cross` | — | crossover ≈ 4.8% | 13 748 ms | 13 120 ms | **−4.6%** (cumulative −25.8%) |
 | 2026-10-07 | `EntityCrossover` throws if a crossover returns a parent instance (`ReferenceEquals` guard) | — | — | 13 441 ms (A) | 13 536 ms (B) | +0.7%, **within noise** |
 | 2026-10-07 | `EntityCrossover` iterates a cached `string[]` of chromosome names instead of `parents[0].Chromosomes.Keys` | — | — | 14 174 ms (A) | 14 283 ms (B) | +0.8%, **within noise** |
+| 2026-11-16 | The engine's lethal filter removes lethal entities in place instead of copying the survivors into a new list | per 2-entity batch: copy 96 B + ~25 ns → no allocation | ≈ 0.6% predicted | 15 196 ms (A) | 14 726 ms (B) | −3.1%, **within this session's noise** |
 
 ### 2026-09-29 — in-place mutation
 
@@ -174,3 +175,31 @@ The 4th pair is a background-load spike hitting both arms (+35% / +12%) and is e
 Environment note: the whole level moved from ~13.4 s to ~14.2 s between sessions on the same code,
 even after a reboot (post-boot background activity: explorer/OneDrive, total CPU 7–29% while idle).
 Absolute numbers across sessions are not comparable on this machine; only same-session A/B is.
+
+### 2026-11-16 — the engine's lethal filter works in place
+
+The engine filters lethal entities out of every evaluated list. Until now it copied the survivors
+into a new list on every evaluation, even when none was lethal. It now walks the evaluated list
+backwards and removes each lethal entity by swapping the last one into its place, so it never
+allocates; with no lethal entity the filter is a single scan. The order of the evaluated entities may
+change when lethal ones are removed. Nothing after evaluation depends on it: steady-state batches of
+two come out the same either way, and larger batches only reorder interchangeable offspring.
+
+Interleaved A/B in the same session (A = the tree before the change, B = A + the in-place filter in a
+scratch copy), Elapsed ms:
+
+- A: 14 206 / 16 025 / 15 357 → mean **15 196**
+- B: 14 810 / 14 811 / 14 558 → mean **14 726**
+
+Difference −470 ms (−3.1%), but arm A alone spread from 14.2 s to 16.0 s, so this is not
+distinguishable from noise. Result bit-identical in all runs (9,006,240 entities, 7849.395176892104).
+
+Micro-benchmark (BenchmarkDotNet ShortRun): the copy costs 96 B and ~25 ns per 2-entity steady-state
+batch. Over ~4.5 million batches per run that predicts ~0.1 s (~0.6%), below what this workload
+resolves. The change removes ~0.43 GB of short-lived gen0 allocations per run; its value is the
+allocation volume, not wall time here.
+
+Environment note: an earlier A/B in the same session, with a check-then-copy variant, ran both arms
+at ~17.5 s; fifteen minutes later the same A tree ran at 14.2–16.0 s. The first A run (14 206 ms)
+matches the 2026-10-07 level, so there is no sign that the fitness redesign slowed the workload; the
+17.5 s level was machine load.
