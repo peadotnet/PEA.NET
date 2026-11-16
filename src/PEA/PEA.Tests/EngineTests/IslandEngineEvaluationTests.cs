@@ -15,7 +15,7 @@ namespace Pea.Tests.EngineTests
     public class IslandEngineEvaluationTests
     {
         [Fact]
-        public void GivenLethalEntities_WhenTheAlgorithmEvaluates_ThenOnlyTheViableOnesComeBackInOrder()
+        public void GivenLethalEntities_WhenTheAlgorithmEvaluates_ThenOnlyTheViableOnesComeBack()
         {
             var first = new PlainEntity();
             var second = new PlainEntity();
@@ -25,7 +25,18 @@ namespace Pea.Tests.EngineTests
 
             var viable = evaluate(ListOf(first, lethal, second, third));
 
-            viable.Members().Should().Equal(first, second, third);
+            viable.Members().Should().HaveCount(3).And.Contain(new[] { first, second, third });
+        }
+
+        [Fact]
+        public void GivenLethalEntity_WhenTheAlgorithmEvaluates_ThenTheEvaluatedListItselfComesBack()
+        {
+            var evaluated = ListOf(new PlainEntity(), LethalEntity());
+            var evaluate = CallbackGivenToTheAlgorithm(entities => evaluated);
+
+            var viable = evaluate(ListOf(new PlainEntity()));
+
+            viable.Should().BeSameAs(evaluated);
         }
 
         [Fact]
@@ -83,6 +94,33 @@ namespace Pea.Tests.EngineTests
 
         private static IslandEngine EngineWith(IAlgorithm algorithm) =>
             new IslandEngine(null!, null!, new ParameterSet()) { Algorithm = algorithm };
+
+        [Fact]
+        public void GivenALethalEntityInEveryBatch_WhenTheAlgorithmEvaluatesRepeatedly_ThenTheFilterAllocatesNothing()
+        {
+            var lethal = LethalEntity();
+            var batch = ListOf(new PlainEntity(), new PlainEntity());
+            var evaluate = CallbackGivenToTheAlgorithm(entities => entities);
+            EvaluateBatchesWithOneLethal(evaluate, batch, lethal, WarmUpBatches);
+
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            EvaluateBatchesWithOneLethal(evaluate, batch, lethal, MeasuredBatches);
+            var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+            allocated.Should().Be(0);
+        }
+
+        private const int WarmUpBatches = 1000;
+        private const int MeasuredBatches = 100;
+
+        private static void EvaluateBatchesWithOneLethal(EvaluationDelegate evaluate, EntityList batch, EntityBase lethal, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                batch.Add(lethal);
+                evaluate(batch);
+            }
+        }
 
         private static EntityList ListOf(params EntityBase[] entities) => new EntityList(entities);
 

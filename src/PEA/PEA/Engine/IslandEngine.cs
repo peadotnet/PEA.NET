@@ -169,13 +169,12 @@ namespace Pea.Engine
 
         private static IEntityList DropLethal(IEntityList entities)
         {
-            var viable = new EntityList(entities.Count);
-            for (int i = 0; i < entities.Count; i++)
+            for (int i = entities.Count - 1; i >= 0; i--)
             {
-                if (!entities[i].IsLethal) viable.Add(entities[i]);
+                if (entities[i].IsLethal) entities.RemoveAt(i);
             }
 
-            return viable;
+            return entities;
         }
     }
 }
