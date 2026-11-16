@@ -36,7 +36,7 @@ namespace Pea.Population
             FitnessStatistics = new StatisticsArray(fitnessLength);
         }
 
-        public void AddRange(EntityList entityList)
+        public void AddRange(IEntityList entityList)
         {
             for(int i = 0; i < entityList.Count; i++)
             {

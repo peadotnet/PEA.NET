@@ -22,19 +22,15 @@ namespace Pea.Population.Replacement
 
             if (offspring.Count == 0) return inserted;
 
-            var entityToRemove = FitnessComparer.Compare(parents[0], parents[1]) == 1 ? parents[0] : parents[1];
-
             var entityToAdd = (offspring.Count > 1 && FitnessComparer.Compare(offspring[0], offspring[1]) == 1) ? offspring[1] : offspring[0];
 
-            if (!entityToAdd.IsLethal)
-            {
-                targetPopulation.Add(entityToAdd);
-                inserted.Add(entityToAdd);
+            targetPopulation.Add(entityToAdd);
+            inserted.Add(entityToAdd);
 
-                if (sourcePopulation.Count > populationSize)
-                {
-                    sourcePopulation.Remove(entityToRemove);
-                }
+            if (sourcePopulation.Count > populationSize)
+            {
+                var entityToRemove = FitnessComparer.Compare(parents[0], parents[1]) == 1 ? parents[0] : parents[1];
+                sourcePopulation.Remove(entityToRemove);
             }
 
             return inserted;

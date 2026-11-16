@@ -37,15 +37,9 @@ namespace Pea.Engine
 				Evaluator = (EvaluationBase)TypeLoader.CreateInstance(settings.Evaluation, Engine.Parameters);
 				Evaluator.Init(initData);
 
-				Engine.Algorithm.SetEvaluationCallback(Evaluate);
+				Engine.SetEvaluationCallback(Evaluate);
 
 				Engine.Init(initData);
-
-				if (Engine.Algorithm.Population.Count == 0)
-				{
-					var reasons = new List<string>() { "Initialization of population timed out." };
-					return new PeaResult(reasons, Engine.Algorithm.Population.Bests);
-				}
 
 				var c = 0;
 				StopDecision stopDecision;
@@ -77,22 +71,13 @@ namespace Pea.Engine
 
 		public IEntityList Evaluate(IEntityList entityList)
 		{
-			if (entityList.Count == 0) return entityList;
+            for (int i = 0; i < entityList.Count; i++)
+            {
+                Evaluator.Evaluate(entityList[i], FitnessLength);
+            }
 
-			var evaluatedEntities = new EntityList(entityList.Count);
-
-			for (int i = 0; i < entityList.Count; i++)
-			{
-				var entity = entityList[i];
-				Evaluator.Evaluate(entity, FitnessLength);
-				if (!entity.IsLethal) 
-				{ 
-					evaluatedEntities.Add(entity); 
-				}
-			}
-
-			return evaluatedEntities;
-		}
+            return entityList;
+        }
 
 		public IEvolutionStateReportData GetCurrentState()
 		{
