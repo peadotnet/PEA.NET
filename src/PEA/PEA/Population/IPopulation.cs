@@ -11,7 +11,8 @@ namespace Pea.Population
         int MinNumberOfEntities { get; set; }
         IStatisticsArray FitnessStatistics { get; }
         void AddRange(IEntityList entityList);
-
+        void Remove(EntityBase entity);
+        void Replace(EntityBase entity);
         void Sort(IComparer<EntityBase> comparer);
         IPopulation CloneEmpty();
     }

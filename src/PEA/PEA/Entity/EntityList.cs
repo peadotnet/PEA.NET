@@ -23,11 +23,6 @@ namespace Pea.Entity
 		{
 			var entityList = new List<EntityBase>(entities.Count);
 			entityList.AddRange(entities);
-            for (int i = 0; i < entityList.Count; i++)
-			{
-				entityList[i].IndexInList = i;
-			}
-
             Entities = entityList;
 		}
 
@@ -46,24 +41,13 @@ namespace Pea.Entity
 
 		public void Add(EntityBase entity)
 		{
-			entity.IndexInList = Entities.Count;
 			Entities.Add(entity);
-		}
-
-		public void Remove(EntityBase entity)
-		{
-			var lastIndex = Entities.Count - 1;
-			var lastEntity = Entities[lastIndex];
-			lastEntity.IndexInList = entity.IndexInList;
-			Entities[entity.IndexInList] = lastEntity;
-			Entities.RemoveAt(lastIndex);
 		}
 
 		public void RemoveAt(int index)
 		{
 			var lastIndex = Entities.Count - 1;
 			var lastEntity = Entities[lastIndex];
-            lastEntity.IndexInList = index;
             Entities[index] = lastEntity;
 			Entities.RemoveAt(lastIndex);
 		}
@@ -73,15 +57,8 @@ namespace Pea.Entity
 			return Entities.GetEnumerator();
 		}
 
-		public void Replace(EntityBase entity)
-		{
-			var index = entity.IndexInList;
-			Entities[index] = entity;
-		}
-
         public void Replace(int indexToReplace, EntityBase newEntity)
         {
-            newEntity.IndexInList = indexToReplace;
             Entities[indexToReplace] = newEntity;
         }
     }
