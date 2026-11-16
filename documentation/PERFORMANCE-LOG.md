@@ -32,6 +32,7 @@ because they do not always agree — see 2026-09-29 below.
 | 2026-10-07 | `EntityCrossover` throws if a crossover returns a parent instance (`ReferenceEquals` guard) | — | — | 13 441 ms (A) | 13 536 ms (B) | +0.7%, **within noise** |
 | 2026-10-07 | `EntityCrossover` iterates a cached `string[]` of chromosome names instead of `parents[0].Chromosomes.Keys` | — | — | 14 174 ms (A) | 14 283 ms (B) | +0.8%, **within noise** |
 | 2026-11-16 | The engine's lethal filter removes lethal entities in place instead of copying the survivors into a new list | per 2-entity batch: copy 96 B + ~25 ns → no allocation | ≈ 0.6% predicted | 15 196 ms (A) | 14 726 ms (B) | −3.1%, **within this session's noise** |
+| 2026-11-16 | `IndexInList` removed from `EntityBase`; `EntityList` no longer keeps per-entity indices | new entity 728 B → 720 B | — | 14 866 ms (A) | 14 867 ms (B) | 0.0%, **no change** |
 
 ### 2026-09-29 — in-place mutation
 
@@ -203,3 +204,23 @@ Environment note: an earlier A/B in the same session, with a check-then-copy var
 at ~17.5 s; fifteen minutes later the same A tree ran at 14.2–16.0 s. The first A run (14 206 ms)
 matches the 2026-10-07 level, so there is no sign that the fitness redesign slowed the workload; the
 17.5 s level was machine load.
+
+### 2026-11-16 — `IndexInList` removed
+
+Only the Akka evaluation supervisor read the per-entity list index; the local path wrote it on every
+add, remove and replace. The field and its bookkeeping are gone.
+
+Bytes allocated per new entity (net8.0, Release, 100 000 allocations after warm-up, three runs each):
+728 B with the field, 720 B without. Computed from the .NET 8 object layout, which matches the
+measured total: the `EntityBase` object shrinks from 80 B to 72 B, and the other 648 B are its three
+dictionaries (`Chromosomes`, `LastCrossOvers`, `LastMutations`, 216 B each at their small initial
+capacities) — a candidate for the later entity-pooling work.
+
+Interleaved A/B in the same session (A = the tree before the change, B = A without `IndexInList`),
+Elapsed ms:
+
+- A: 14 923 / 14 821 / 14 854 → mean **14 866**
+- B: 14 733 / 14 649 / 15 220 → mean **14 867**
+
+No measurable change; result bit-identical in all runs (9,006,240 entities, 7849.395176892104). The
+change is a design cleanup; the 8 B per entity is about 72 MB less allocation per run.

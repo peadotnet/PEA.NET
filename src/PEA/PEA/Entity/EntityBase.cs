@@ -22,7 +22,6 @@ namespace Pea.Entity
         public int TournamentWinner { get; internal set; }
         public int TournamentLoser { get; internal set; }
 
-        internal int IndexInList { get; set; }
         internal int IndexInPopulation { get; set; }
 
         public EntityBase(int chromosomesCount)
@@ -48,7 +47,6 @@ namespace Pea.Entity
         public virtual EntityBase Clone(bool cloneChromosomes)
         {
             var clone = (EntityBase)Activator.CreateInstance(GetType());
-            clone.IndexInList = IndexInList;
             clone.IndexInPopulation = IndexInPopulation;
             clone.OriginIslandKey = OriginIslandKey;
 
