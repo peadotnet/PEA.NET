@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 
 namespace Pea.Util.Statistics
 {
@@ -35,15 +36,9 @@ namespace Pea.Util.Statistics
 
 			for (int i = 0; i < StatisticVariables.Length; i++)
 			{
-				if (double.IsNormal(values[i]))
-				{
-					StatisticVariables[i].Add(values[i]);
-				}
-				else
-				{
-					break;
-				}
-			}
+                Debug.Assert(double.IsFinite(values[i]));
+                StatisticVariables[i].Add(values[i]);
+            }
 		}
 
 		public void Remove(ReadOnlySpan<double> values)
@@ -52,15 +47,8 @@ namespace Pea.Util.Statistics
 
             for (int i = 0; i < StatisticVariables.Length; i++)
 			{
-                if (double.IsNormal(values[i]))
-                {
-                    StatisticVariables[i].Remove(values[i]);
-
-                }
-				else
-				{
-					break;
-				}
+                Debug.Assert(double.IsFinite(values[i]));
+                StatisticVariables[i].Remove(values[i]);
             }
 		}
 
