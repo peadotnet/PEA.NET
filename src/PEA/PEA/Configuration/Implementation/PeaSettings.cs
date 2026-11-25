@@ -11,7 +11,7 @@ namespace Pea.Configuration.Implementation
     public class PeaSettings
     {
         public List<SubProblem> SubProblemList { get; set; } = new List<SubProblem>();
-
+        internal FitnessDescription? Fitness { get; set; }
         public List<PeaSettingsNamedValue> ParameterSet { get; set; } = new List<PeaSettingsNamedValue>();
         public MigrationStrategy MigrationStrategy { get; set; }
         public Type EntityType { get; set; } = typeof(EntityBase);
