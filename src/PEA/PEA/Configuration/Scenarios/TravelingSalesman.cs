@@ -16,7 +16,6 @@
                 .WithAlgorithm<Algorithm.SteadyState>()
                 .SetParameter(Algorithm.ParameterNames.PopulationSize, Size * 10) //*2
                 .SetParameter(Chromosome.ParameterNames.MutationProbability, 0.1)
-                .SetParameter(Algorithm.ParameterNames.FitnessLength, 1)
                 .SetParameter(Population.ParameterNames.TournamentSize, 2)
                 .SetParameter(Engine.ParameterNames.IslandsCount, 1)
                 //.SetParameter(Core.Island.ParameterNames.IslandsCount, Math.Floor(Math.Sqrt(Size)))

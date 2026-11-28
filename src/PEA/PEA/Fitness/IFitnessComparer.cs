@@ -20,6 +20,8 @@ namespace Pea.Fitness
 
         bool IsMultiObjective { get; }
 
+        int FitnessLength { get; }
+
         bool MergeToBests(IList<EntityBase> bests, EntityBase entity);
     }
 }
