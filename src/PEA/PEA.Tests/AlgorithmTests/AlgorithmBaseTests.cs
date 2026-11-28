@@ -39,7 +39,6 @@ namespace Pea.Tests.AlgorithmTests
                     .WithEncoding<Chromosome.DoubleVector>(key)
                     .WithAlgorithm<Algorithm.SteadyState>()
                     .AddEntityCreator<SlowCreator>()
-                    .SetParameter(Algorithm.ParameterNames.FitnessLength, 1)
                     .SetParameter(Algorithm.ParameterNames.PopulationSize, 100);
             }
         }

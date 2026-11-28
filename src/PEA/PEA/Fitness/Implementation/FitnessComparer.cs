@@ -9,7 +9,8 @@ namespace Pea.Fitness.Implementation
     internal sealed class FitnessComparer : IFitnessComparer
     {
         public bool IsMultiObjective { get; }
-        internal int FitnessLength { get; }
+
+        public int FitnessLength { get; }
 
         private readonly Criterion[] _levels;
 

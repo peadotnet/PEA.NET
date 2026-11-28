@@ -27,7 +27,7 @@ namespace Pea.Algorithm.Implementation
 
         public virtual void InitPopulation(EntityList? entityList = null)
         {
-            var fitnessLength = Parameters.GetInt(ParameterNames.FitnessLength);
+            var fitnessLength = FitnessComparer.FitnessLength;
             var maxNumberOfEntities = Parameters.GetInt(ParameterNames.PopulationSize);
             var minNumberOfEntities = Convert.ToInt32(Parameters.GetValue(ParameterNames.SelectionRate) * maxNumberOfEntities);
 

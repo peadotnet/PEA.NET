@@ -105,6 +105,18 @@ namespace Pea.Tests.EngineTests
             comparer.Compare(new[] { x0, x1, x2 }, new[] { y0, y1, y2 }).Should().Be(expected);
         }
 
+        [Fact]
+        public void GivenDescription_WhenCreateComparer_ThenTheFitnessLengthIsTheLargestIndexPlusOne()
+        {
+            var description = new FitnessDescription(
+                new[] { Minimize(2) },
+                new[] { Member(Maximize(0)), Member(Maximize(1)) });
+
+            var comparer = Factory.CreateComparer(description);
+
+            comparer.FitnessLength.Should().Be(3);
+        }
+
         private static ObjectiveDescription Maximize(int index) => new ObjectiveDescription(index, Goal.Maximize, null);
 
         private static ObjectiveDescription Minimize(int index) => new ObjectiveDescription(index, Goal.Minimize, null);
