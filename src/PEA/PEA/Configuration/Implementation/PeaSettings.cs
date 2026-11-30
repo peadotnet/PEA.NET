@@ -35,6 +35,7 @@ namespace Pea.Configuration.Implementation
         {
             var islandSettings = new PeaSettings()
             {
+                Fitness = this.Fitness,
                 MigrationStrategy = this.MigrationStrategy,
                 EntityType = this.EntityType,
                 Evaluation = this.Evaluation,
