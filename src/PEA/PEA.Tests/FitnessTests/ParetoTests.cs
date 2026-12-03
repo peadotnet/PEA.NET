@@ -57,8 +57,8 @@ namespace Pea.Tests.FitnessTests
         {
             var pareto = new Pareto(new Objective(0, Goal.Maximize, 1.0), new Objective(1, Goal.Maximize));
 
-            pareto.Compare(new[] { 0.2, 1.0 }, new[] { 0.9, 2.0 }).Should().Be(1);
-            pareto.AreEquivalent(new[] { 0.2, 1.0 }, new[] { 0.9, 1.0 }).Should().BeTrue();
+            pareto.Compare(new[] { 1.4, 1.0 }, new[] { 0.6, 2.0 }).Should().Be(1);
+            pareto.AreEquivalent(new[] { 1.4, 1.0 }, new[] { 0.6, 1.0 }).Should().BeTrue();
         }
 
         [Fact]

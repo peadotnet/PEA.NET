@@ -69,9 +69,10 @@ namespace Pea.Tests.FitnessTests
         }
 
         [Theory]
-        [InlineData(0.2, 0.8, 1.0)]
+        [InlineData(0.6, 1.4, 1.0)]
         [InlineData(1.0004, 1.0001, 0.001)]
-        public void GivenPrecision_WhenValuesFallIntoTheSameCell_ThenTheyAreEqual(double x, double y, double precision)
+        [InlineData(0.29, 0.2949, 0.01)]
+        public void GivenPrecision_WhenValuesRoundToTheSameMultiple_ThenTheyAreEqual(double x, double y, double precision)
         {
             var objective = new Objective(0, Goal.Maximize, precision);
 
@@ -80,15 +81,31 @@ namespace Pea.Tests.FitnessTests
         }
 
         [Theory]
-        [InlineData(0.8, 1.2, 1)]
-        [InlineData(-0.2, 0.2, 1)]
-        [InlineData(2.5, 0.5, -1)]
-        public void GivenPrecision_WhenValuesFallIntoDifferentCells_ThenTheCellsAreCompared(double x, double y, int expected)
+        [InlineData(0.4, 0.6, 1.0, 1)]
+        [InlineData(-0.6, -0.4, 1.0, 1)]
+        [InlineData(2.5, 0.5, 1.0, -1)]
+        [InlineData(0.28, 0.29, 0.01, 1)]
+        [InlineData(0.56, 0.57, 0.01, 1)]
+        public void GivenPrecision_WhenValuesRoundToDifferentMultiples_ThenTheMultiplesAreCompared(double x, double y, double precision, int expected)
         {
-            var objective = new Objective(0, Goal.Maximize, 1.0);
+            var objective = new Objective(0, Goal.Maximize, precision);
 
             objective.Compare(new[] { x }, new[] { y }).Should().Be(expected);
             objective.AreEquivalent(new[] { x }, new[] { y }).Should().BeFalse();
+        }
+
+        [Theory]
+        [InlineData(0.5, 1.0, 1.0)]
+        [InlineData(-0.5, 0.0, 1.0)]
+        [InlineData(1.5, 2.0, 1.0)]
+        [InlineData(0.25, 0.5, 0.5)]
+        public void GivenPrecision_WhenValueIsHalfwayBetweenTwoMultiples_ThenItRoundsUp(double halfway, double upperMultiple, double precision)
+        {
+            var objective = new Objective(0, Goal.Maximize, precision);
+
+            objective.Compare(new[] { halfway }, new[] { upperMultiple }).Should().Be(0);
+            objective.AreEquivalent(new[] { halfway }, new[] { upperMultiple }).Should().BeTrue();
+            objective.AreEquivalent(new[] { halfway - 0.01 }, new[] { upperMultiple }).Should().BeFalse();
         }
 
         [Fact]

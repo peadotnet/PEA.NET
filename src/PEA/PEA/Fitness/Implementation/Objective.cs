@@ -44,7 +44,7 @@ namespace Pea.Fitness.Implementation
 
         private double Quantize(double num)
         {
-            return _inversePrecision.HasValue ? Math.Floor(num * _inversePrecision.Value) : num;
+            return _inversePrecision.HasValue ? Math.Floor(num * _inversePrecision.Value + 0.5) : num;
         }
     }
 }
