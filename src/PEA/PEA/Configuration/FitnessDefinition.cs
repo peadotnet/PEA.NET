@@ -1,4 +1,5 @@
 ﻿using Pea.Configuration.Implementation;
+using System.Linq;
 
 namespace Pea.Configuration
 {
@@ -15,6 +16,10 @@ namespace Pea.Configuration
 
         internal FitnessDescription CreateDescription()
         {
+            if (ParetoMembers != null && ParetoMembers.Length == 1)
+            {
+                return new FitnessDescription(Levels.Concat(ParetoMembers[0].Levels).ToArray());
+            }
             return new FitnessDescription(Levels, ParetoMembers);
         }
     }

@@ -63,6 +63,36 @@ namespace Pea.Tests.Configuration
         }
 
         [Fact]
+        public void GivenIndexInALevelAndInAParetoMember_WhenWithFitness_ThenThrowsArgument()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Minimize(0).ThenPareto(p => p.Minimize(0).AndMaximize(1)));
+
+            withFitness.Should().ThrowExactly<ArgumentException>().WithParameterName("configure");
+        }
+
+        [Fact]
+        public void GivenIndexInTwoParetoMembers_WhenWithFitness_ThenThrowsArgument()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Pareto(p => p.Minimize(0).AndMaximize(0)));
+
+            withFitness.Should().ThrowExactly<ArgumentException>().WithParameterName("configure");
+        }
+
+        [Fact]
+        public void GivenIndexTwiceInsideOneParetoMember_WhenWithFitness_ThenThrowsArgument()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Pareto(p => p.Minimize(1).AndMinimize(0).ThenMaximize(0)));
+
+            withFitness.Should().ThrowExactly<ArgumentException>().WithParameterName("configure");
+        }
+
+        [Fact]
         public void GivenEarlierFitness_WhenWithFitnessHasDuplicateIndex_ThenTheEarlierFitnessIsKept()
         {
             var builder = new PeaSettingsBuilder().WithFitness(f => f.Maximize(0));
