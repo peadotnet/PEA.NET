@@ -96,6 +96,62 @@ namespace Pea.Tests.Configuration
                 options => options.WithStrictOrdering());
         }
 
+        [Fact]
+        public void GivenThenPareto_WhenWithFitness_ThenTheLevelsComeFirstAndTheParetoLast()
+        {
+            var settings = BuildWithFitness(f => f.SatisfyConstraints(0).ThenPareto(p => p.Minimize(1).ThenMinimize(2).AndMaximize(3)));
+
+            settings.Fitness.Should().BeEquivalentTo(
+                new FitnessDescription(
+                    new[] { Objective(0, Goal.Minimize) },
+                    new[]
+                    {
+                        new ParetoMemberDescription(new[] { Objective(1, Goal.Minimize), Objective(2, Goal.Minimize) }),
+                        new ParetoMemberDescription(new[] { Objective(3, Goal.Maximize) }),
+                    }),
+                options => options.WithStrictOrdering());
+        }
+
+        [Fact]
+        public void GivenThenParetoWithOneSingleObjectiveMember_WhenWithFitness_ThenItBecomesTheLastLevel()
+        {
+            var settings = BuildWithFitness(f => f.Minimize(0).ThenPareto(p => p.Maximize(1)));
+
+            settings.Fitness.Should().BeEquivalentTo(
+                Levels(Objective(0, Goal.Minimize), Objective(1, Goal.Maximize)),
+                options => options.WithStrictOrdering());
+        }
+
+        [Fact]
+        public void GivenThenParetoWithOneMultiObjectiveMember_WhenWithFitness_ThenItsObjectivesFollowTheLevels()
+        {
+            var settings = BuildWithFitness(f => f.SatisfyConstraints(0).ThenMinimize(1).ThenPareto(p => p.Minimize(2).ThenMaximize(3)));
+
+            settings.Fitness.Should().BeEquivalentTo(
+                Levels(Objective(0, Goal.Minimize), Objective(1, Goal.Minimize), Objective(2, Goal.Minimize), Objective(3, Goal.Maximize)),
+                options => options.WithStrictOrdering());
+        }
+
+        [Fact]
+        public void GivenNullConfigure_WhenThenPareto_ThenThrowsArgumentNull()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Minimize(0).ThenPareto(null!));
+
+            withFitness.Should().Throw<ArgumentNullException>().WithParameterName("configure");
+        }
+
+        [Fact]
+        public void GivenConfigureReturningNull_WhenThenPareto_ThenThrowsArgument()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Minimize(0).ThenPareto(p => null!));
+
+            withFitness.Should().ThrowExactly<ArgumentException>().WithParameterName("configure");
+        }
+
         private static PeaSettings BuildWithFitness(Func<FitnessBuilder, FitnessDefinition> configure)
         {
             var builder = new PeaSettingsBuilder().WithFitness(configure);
