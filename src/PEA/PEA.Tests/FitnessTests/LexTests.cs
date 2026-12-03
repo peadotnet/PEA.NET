@@ -38,7 +38,7 @@ namespace Pea.Tests.FitnessTests
         {
             var lex = new Lex(new Objective(0, Goal.Maximize, 1.0), new Objective(1, Goal.Minimize));
 
-            lex.Compare(new[] { 0.2, 5.0 }, new[] { 0.9, 3.0 }).Should().Be(1);
+            lex.Compare(new[] { 1.4, 5.0 }, new[] { 0.6, 3.0 }).Should().Be(1);
         }
 
         [Fact]
