@@ -1,0 +1,110 @@
+using System;
+using FluentAssertions;
+using Pea.Configuration;
+using Pea.Configuration.Implementation;
+using Pea.Fitness;
+using Xunit;
+
+namespace Pea.Tests.Configuration
+{
+    public class FitnessLevelsTests
+    {
+        [Fact]
+        public void GivenThenMinimize_WhenWithFitness_ThenAMinimizedLevelFollowsTheFirst()
+        {
+            var settings = BuildWithFitness(f => f.Maximize(0).ThenMinimize(1));
+
+            settings.Fitness.Should().BeEquivalentTo(
+                Levels(Objective(0, Goal.Maximize), Objective(1, Goal.Minimize)),
+                options => options.WithStrictOrdering());
+        }
+
+        [Fact]
+        public void GivenThenMaximize_WhenWithFitness_ThenAMaximizedLevelFollowsTheFirst()
+        {
+            var settings = BuildWithFitness(f => f.Minimize(0).ThenMaximize(1));
+
+            settings.Fitness.Should().BeEquivalentTo(
+                Levels(Objective(0, Goal.Minimize), Objective(1, Goal.Maximize)),
+                options => options.WithStrictOrdering());
+        }
+
+        [Fact]
+        public void GivenThenSatisfyConstraints_WhenWithFitness_ThenAMinimizedLevelFollowsTheFirst()
+        {
+            var settings = BuildWithFitness(f => f.SatisfyConstraints(0).ThenSatisfyConstraints(1));
+
+            settings.Fitness.Should().BeEquivalentTo(
+                Levels(Objective(0, Goal.Minimize), Objective(1, Goal.Minimize)),
+                options => options.WithStrictOrdering());
+        }
+
+        [Fact]
+        public void GivenIndicesOutOfOrder_WhenWithFitness_ThenTheLevelsKeepTheCallOrder()
+        {
+            var settings = BuildWithFitness(f => f.Minimize(2).ThenMaximize(0).ThenMinimize(1));
+
+            settings.Fitness.Should().BeEquivalentTo(
+                Levels(Objective(2, Goal.Minimize), Objective(0, Goal.Maximize), Objective(1, Goal.Minimize)),
+                options => options.WithStrictOrdering());
+        }
+
+        [Fact]
+        public void GivenNegativeIndex_WhenThenMinimize_ThenThrowsArgumentOutOfRange()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Minimize(0).ThenMinimize(-1));
+
+            withFitness.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("index");
+        }
+
+        [Fact]
+        public void GivenNegativeIndex_WhenThenMaximize_ThenThrowsArgumentOutOfRange()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Minimize(0).ThenMaximize(-1));
+
+            withFitness.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("index");
+        }
+
+        [Fact]
+        public void GivenNegativeIndex_WhenThenSatisfyConstraints_ThenThrowsArgumentOutOfRange()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Minimize(0).ThenSatisfyConstraints(-1));
+
+            withFitness.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("index");
+        }
+
+        [Fact]
+        public void GivenACommonPrefix_WhenTwoBranchesContinueIt_ThenEachBranchKeepsOnlyItsOwnLevels()
+        {
+            FitnessLevels? prefix = null;
+            new PeaSettingsBuilder().WithFitness(f => prefix = f.Minimize(0));
+
+            var maximizing = BuildWithFitness(_ => prefix!.ThenMaximize(1));
+            var minimizing = BuildWithFitness(_ => prefix!.ThenMinimize(1));
+
+            maximizing.Fitness.Should().BeEquivalentTo(
+                Levels(Objective(0, Goal.Minimize), Objective(1, Goal.Maximize)),
+                options => options.WithStrictOrdering());
+            minimizing.Fitness.Should().BeEquivalentTo(
+                Levels(Objective(0, Goal.Minimize), Objective(1, Goal.Minimize)),
+                options => options.WithStrictOrdering());
+        }
+
+        private static PeaSettings BuildWithFitness(Func<FitnessBuilder, FitnessDefinition> configure)
+        {
+            var builder = new PeaSettingsBuilder().WithFitness(configure);
+            builder.StopWhen().IterationsReached(1);
+            return builder.Build();
+        }
+
+        private static FitnessDescription Levels(params ObjectiveDescription[] levels) => new FitnessDescription(levels);
+
+        private static ObjectiveDescription Objective(int index, Goal goal) => new ObjectiveDescription(index, goal, null);
+    }
+}

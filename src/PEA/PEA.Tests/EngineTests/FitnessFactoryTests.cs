@@ -117,6 +117,21 @@ namespace Pea.Tests.EngineTests
             comparer.FitnessLength.Should().Be(3);
         }
 
+        [Theory]
+        [InlineData(1.0, 100.0, 5.0, 1.0, -100.0, 5.0, 0)]
+        [InlineData(1.0, 0.0, 5.0, 1.0, 0.0, 6.0, 1)]
+        [InlineData(0.0, 0.0, 5.0, 1.0, 0.0, 9.0, -1)]
+        public void GivenGapBetweenIndices_WhenCreateComparer_ThenTheSkippedValueHasASlotButIsNotCompared(
+            double x0, double x1, double x2, double y0, double y1, double y2, int expected)
+        {
+            var description = new FitnessDescription(new[] { Minimize(0), Maximize(2) });
+
+            var comparer = Factory.CreateComparer(description);
+
+            comparer.FitnessLength.Should().Be(3);
+            comparer.Compare(new[] { x0, x1, x2 }, new[] { y0, y1, y2 }).Should().Be(expected);
+        }
+
         private static ObjectiveDescription Maximize(int index) => new ObjectiveDescription(index, Goal.Maximize, null);
 
         private static ObjectiveDescription Minimize(int index) => new ObjectiveDescription(index, Goal.Minimize, null);
