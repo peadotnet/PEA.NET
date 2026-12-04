@@ -14,7 +14,11 @@ namespace Pea.Configuration
 
         public FitnessLevels Minimize(int index) => FirstLevel(index, Goal.Minimize, null);
 
+        public FitnessLevels Minimize(int index, double precision) => FirstLevel(index, Goal.Minimize, precision);
+
         public FitnessLevels Maximize(int index) => FirstLevel(index, Goal.Maximize, null);
+
+        public FitnessLevels Maximize(int index, double precision) => FirstLevel(index, Goal.Maximize, precision);
 
         /// <summary>
         /// Compares the fitness by Pareto dominance over the members that <paramref name="configure"/> builds.
@@ -47,6 +51,8 @@ namespace Pea.Configuration
         private FitnessLevels FirstLevel(int index, Goal goal, double? precision)
         {
             ValidateIndex(index);
+            ValidatePrecision(precision);
+
             var levels = new ObjectiveDescription[] { new ObjectiveDescription(index, goal, precision) };
             return new FitnessLevels(levels);
         }
@@ -56,6 +62,14 @@ namespace Pea.Configuration
             if (index < 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(index), "Index must be greater than or equal to 0.");
+            }
+        }
+
+        internal static void ValidatePrecision(double? precision)
+        {
+            if (precision.HasValue && (precision.Value <= 0 || !double.IsFinite(precision.Value)))
+            {
+                throw new ArgumentOutOfRangeException(nameof(precision), "Precision must be a positive finite number.");
             }
         }
     }
