@@ -1,3 +1,4 @@
+using System;
 using FluentAssertions;
 using Pea.Configuration;
 using Pea.Configuration.Implementation;
@@ -5,6 +6,7 @@ using Pea.Configuration.Scenarios;
 using Pea.Engine;
 using Pea.Fitness;
 using Pea.Rnd;
+using Pea.Tests.ChromosomeTests.SortedSubsetTests;
 using Xunit;
 
 namespace Pea.Tests.EngineTests
@@ -34,6 +36,21 @@ namespace Pea.Tests.EngineTests
             comparer.IsMultiObjective.Should().BeFalse();
             comparer.FitnessLength.Should().Be(1);
             comparer.Compare(new[] { 1.0 }, new[] { 2.0 }).Should().Be(1);
+        }
+
+        [Fact]
+        public void GivenSortedSubsetWithNeighborhoodConflictDetector_WhenCreate_ThenTheEngineIsCreated()
+        {
+            var builder = new PeaSettingsBuilder();
+            builder.WithRandom<FastRandom>().WithSeed(Seed);
+            builder.AddSubProblem(SubProblemKey, new VehicleScheduling(20))
+                .AddConflictDetector<DifferentParityConflictDetector>();
+            builder.StopWhen().IterationsReached(1);
+            var settings = builder.Build();
+
+            Action create = () => IslandEngineFactory.Create(SubProblemKey, settings, Seed);
+
+            create.Should().NotThrow();
         }
 
         private static PeaSettings Settings()
