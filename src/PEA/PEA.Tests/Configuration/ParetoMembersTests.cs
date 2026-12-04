@@ -151,6 +151,220 @@ namespace Pea.Tests.Configuration
         }
 
         [Fact]
+        public void GivenMinimizeWithPrecision_WhenWithFitness_ThenOnlyTheFirstMemberKeepsThePrecision()
+        {
+            var settings = BuildWithFitness(f => f.Pareto(p => p.Minimize(0, 0.5).AndMaximize(1)));
+
+            settings.Fitness.Should().BeEquivalentTo(
+                Pareto(Member(Objective(0, Goal.Minimize, 0.5)), Member(Objective(1, Goal.Maximize))),
+                options => options.WithStrictOrdering());
+        }
+
+        [Fact]
+        public void GivenMaximizeWithPrecision_WhenWithFitness_ThenOnlyTheFirstMemberKeepsThePrecision()
+        {
+            var settings = BuildWithFitness(f => f.Pareto(p => p.Maximize(0, 0.5).AndMinimize(1)));
+
+            settings.Fitness.Should().BeEquivalentTo(
+                Pareto(Member(Objective(0, Goal.Maximize, 0.5)), Member(Objective(1, Goal.Minimize))),
+                options => options.WithStrictOrdering());
+        }
+
+        [Fact]
+        public void GivenThenMinimizeWithPrecision_WhenWithFitness_ThenOnlyTheAddedObjectiveKeepsThePrecision()
+        {
+            var settings = BuildWithFitness(f => f.Pareto(p => p.Maximize(0).ThenMinimize(1, 0.5).AndMaximize(2)));
+
+            settings.Fitness.Should().BeEquivalentTo(
+                Pareto(
+                    Member(Objective(0, Goal.Maximize), Objective(1, Goal.Minimize, 0.5)),
+                    Member(Objective(2, Goal.Maximize))),
+                options => options.WithStrictOrdering());
+        }
+
+        [Fact]
+        public void GivenThenMaximizeWithPrecision_WhenWithFitness_ThenOnlyTheAddedObjectiveKeepsThePrecision()
+        {
+            var settings = BuildWithFitness(f => f.Pareto(p => p.Minimize(0).ThenMaximize(1, 0.5).AndMinimize(2)));
+
+            settings.Fitness.Should().BeEquivalentTo(
+                Pareto(
+                    Member(Objective(0, Goal.Minimize), Objective(1, Goal.Maximize, 0.5)),
+                    Member(Objective(2, Goal.Minimize))),
+                options => options.WithStrictOrdering());
+        }
+
+        [Fact]
+        public void GivenAndMinimizeWithPrecision_WhenWithFitness_ThenOnlyTheAddedMemberKeepsThePrecision()
+        {
+            var settings = BuildWithFitness(f => f.Pareto(p => p.Maximize(0).AndMinimize(1, 0.5)));
+
+            settings.Fitness.Should().BeEquivalentTo(
+                Pareto(Member(Objective(0, Goal.Maximize)), Member(Objective(1, Goal.Minimize, 0.5))),
+                options => options.WithStrictOrdering());
+        }
+
+        [Fact]
+        public void GivenAndMaximizeWithPrecision_WhenWithFitness_ThenOnlyTheAddedMemberKeepsThePrecision()
+        {
+            var settings = BuildWithFitness(f => f.Pareto(p => p.Minimize(0).AndMaximize(1, 0.5)));
+
+            settings.Fitness.Should().BeEquivalentTo(
+                Pareto(Member(Objective(0, Goal.Minimize)), Member(Objective(1, Goal.Maximize, 0.5))),
+                options => options.WithStrictOrdering());
+        }
+
+        [Theory]
+        [InlineData(0.0)]
+        [InlineData(-0.5)]
+        [InlineData(double.NaN)]
+        [InlineData(double.PositiveInfinity)]
+        [InlineData(double.NegativeInfinity)]
+        public void GivenInvalidPrecision_WhenMinimize_ThenThrowsArgumentOutOfRange(double precision)
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Pareto(p => p.Minimize(0, precision).AndMinimize(1)));
+
+            withFitness.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("precision");
+        }
+
+        [Theory]
+        [InlineData(0.0)]
+        [InlineData(-0.5)]
+        [InlineData(double.NaN)]
+        [InlineData(double.PositiveInfinity)]
+        [InlineData(double.NegativeInfinity)]
+        public void GivenInvalidPrecision_WhenMaximize_ThenThrowsArgumentOutOfRange(double precision)
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Pareto(p => p.Maximize(0, precision).AndMinimize(1)));
+
+            withFitness.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("precision");
+        }
+
+        [Theory]
+        [InlineData(0.0)]
+        [InlineData(-0.5)]
+        [InlineData(double.NaN)]
+        [InlineData(double.PositiveInfinity)]
+        [InlineData(double.NegativeInfinity)]
+        public void GivenInvalidPrecision_WhenThenMinimize_ThenThrowsArgumentOutOfRange(double precision)
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Pareto(p => p.Minimize(0).ThenMinimize(1, precision).AndMinimize(2)));
+
+            withFitness.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("precision");
+        }
+
+        [Theory]
+        [InlineData(0.0)]
+        [InlineData(-0.5)]
+        [InlineData(double.NaN)]
+        [InlineData(double.PositiveInfinity)]
+        [InlineData(double.NegativeInfinity)]
+        public void GivenInvalidPrecision_WhenThenMaximize_ThenThrowsArgumentOutOfRange(double precision)
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Pareto(p => p.Minimize(0).ThenMaximize(1, precision).AndMinimize(2)));
+
+            withFitness.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("precision");
+        }
+
+        [Theory]
+        [InlineData(0.0)]
+        [InlineData(-0.5)]
+        [InlineData(double.NaN)]
+        [InlineData(double.PositiveInfinity)]
+        [InlineData(double.NegativeInfinity)]
+        public void GivenInvalidPrecision_WhenAndMinimize_ThenThrowsArgumentOutOfRange(double precision)
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Pareto(p => p.Minimize(0).AndMinimize(1, precision)));
+
+            withFitness.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("precision");
+        }
+
+        [Theory]
+        [InlineData(0.0)]
+        [InlineData(-0.5)]
+        [InlineData(double.NaN)]
+        [InlineData(double.PositiveInfinity)]
+        [InlineData(double.NegativeInfinity)]
+        public void GivenInvalidPrecision_WhenAndMaximize_ThenThrowsArgumentOutOfRange(double precision)
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Pareto(p => p.Minimize(0).AndMaximize(1, precision)));
+
+            withFitness.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("precision");
+        }
+
+        [Fact]
+        public void GivenNegativeIndex_WhenMinimizeWithPrecision_ThenThrowsArgumentOutOfRange()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Pareto(p => p.Minimize(-1, 0.5).AndMinimize(1)));
+
+            withFitness.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("index");
+        }
+
+        [Fact]
+        public void GivenNegativeIndex_WhenMaximizeWithPrecision_ThenThrowsArgumentOutOfRange()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Pareto(p => p.Maximize(-1, 0.5).AndMinimize(1)));
+
+            withFitness.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("index");
+        }
+
+        [Fact]
+        public void GivenNegativeIndex_WhenThenMinimizeWithPrecision_ThenThrowsArgumentOutOfRange()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Pareto(p => p.Minimize(0).ThenMinimize(-1, 0.5).AndMinimize(1)));
+
+            withFitness.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("index");
+        }
+
+        [Fact]
+        public void GivenNegativeIndex_WhenThenMaximizeWithPrecision_ThenThrowsArgumentOutOfRange()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Pareto(p => p.Minimize(0).ThenMaximize(-1, 0.5).AndMinimize(1)));
+
+            withFitness.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("index");
+        }
+
+        [Fact]
+        public void GivenNegativeIndex_WhenAndMinimizeWithPrecision_ThenThrowsArgumentOutOfRange()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Pareto(p => p.Minimize(0).AndMinimize(-1, 0.5)));
+
+            withFitness.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("index");
+        }
+
+        [Fact]
+        public void GivenNegativeIndex_WhenAndMaximizeWithPrecision_ThenThrowsArgumentOutOfRange()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action withFitness = () => builder.WithFitness(f => f.Pareto(p => p.Minimize(0).AndMaximize(-1, 0.5)));
+
+            withFitness.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("index");
+        }
+
+        [Fact]
         public void GivenACommonGroup_WhenTwoBranchesRefineItsLastMember_ThenEachBranchKeepsOnlyItsOwnObjective()
         {
             var prefix = CaptureGroup(p => p.Minimize(0).AndMaximize(1));
@@ -205,6 +419,6 @@ namespace Pea.Tests.Configuration
 
         private static ParetoMemberDescription Member(params ObjectiveDescription[] objectives) => new ParetoMemberDescription(objectives);
 
-        private static ObjectiveDescription Objective(int index, Goal goal) => new ObjectiveDescription(index, goal, null);
+        private static ObjectiveDescription Objective(int index, Goal goal, double? precision = null) => new ObjectiveDescription(index, goal, precision);
     }
 }

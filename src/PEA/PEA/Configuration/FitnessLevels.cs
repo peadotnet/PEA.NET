@@ -15,7 +15,11 @@ namespace Pea.Configuration
 
         public FitnessLevels ThenMinimize(int index) => NextLevel(index, Goal.Minimize, null);
 
+        public FitnessLevels ThenMinimize(int index, double precision) => NextLevel(index, Goal.Minimize, precision);
+
         public FitnessLevels ThenMaximize(int index) => NextLevel(index, Goal.Maximize, null);
+
+        public FitnessLevels ThenMaximize(int index, double precision) => NextLevel(index, Goal.Maximize, precision);
 
         /// <summary>
         /// Ends the levels with a Pareto comparison over the members that <paramref name="configure"/> builds;
@@ -47,6 +51,8 @@ namespace Pea.Configuration
         private FitnessLevels NextLevel(int index, Goal goal, double? precision)
         {
             FitnessBuilder.ValidateIndex(index);
+            FitnessBuilder.ValidatePrecision(precision);
+
             return new FitnessLevels(Levels.Append(new ObjectiveDescription(index, goal, precision)).ToArray());
         }
 
