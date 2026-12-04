@@ -104,24 +104,5 @@ namespace Pea.Fitness.Implementation
 
             return hasToBeAdded;
         }
-
-        internal static FitnessComparer CreateAllMaximized(int length)
-        {
-            Debug.Assert(length > 0);
-
-            if (length == 1)
-            {
-                return new FitnessComparer(new Objective(0));
-            }
-            else
-            {
-                var members = new TotalCriterion[length];
-                for (int i = 0; i < length; i++)
-                {
-                    members[i] = new Objective(i);
-                }
-                return new FitnessComparer(new Pareto(members));
-            }
-        }
     }
 }

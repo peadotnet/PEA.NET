@@ -1,3 +1,4 @@
+using System.Linq;
 using Pea.Entity;
 using Pea.Fitness;
 using Pea.Fitness.Implementation;
@@ -23,6 +24,15 @@ namespace Pea.Tests.TestInfrastructure
 
     internal static class TestComparers
     {
-        internal static IFitnessComparer AllMaximized(int objectiveCount) => FitnessComparer.CreateAllMaximized(objectiveCount);
+        internal static IFitnessComparer AllMaximized(int objectiveCount)
+        {
+            if (objectiveCount == 1)
+            {
+                return new FitnessComparer(new Objective(0));
+            }
+
+            var members = Enumerable.Range(0, objectiveCount).Select(index => (TotalCriterion)new Objective(index)).ToArray();
+            return new FitnessComparer(new Pareto(members));
+        }
     }
 }
