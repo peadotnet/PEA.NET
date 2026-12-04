@@ -21,6 +21,8 @@ namespace PEA_VehicleScheduling_Example
             optimizer.Settings.WithEntityType<VehicleSchedulingEntity>()
                 .WithEvaluation<VSEvaluation>();    //TODO: WithCreator
 
+            optimizer.Settings.WithFitness(f => f.Pareto(p => p.Maximize(0).AndMaximize(1)));
+
             optimizer.Settings.StopWhen().TimeoutElapsed(120 * 1000);
 
             optimizer.SetParameter(Pea.Engine.ParameterNames.IslandsCount, 1);

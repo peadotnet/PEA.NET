@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using Pea.Chromosome.Implementation.SortedSubset;
 using Pea.Configuration.Implementation;
 using Pea.Engine;
@@ -14,32 +15,32 @@ namespace Pea.Chromosome
         private readonly List<ICrossover> _crossovers;
         private readonly List<IMutation> _mutations;
 
-        public SortedSubset(IRandom random, IParameterSet parameterSet, IList<INeighborhoodConflictDetector> conflictDetectors = null)
+        public SortedSubset(IRandom random, IParameterSet parameterSet, IList<IConflictDetector> conflictDetectors)
         {
             var size = parameterSet.GetInt("ProblemSize");
 
             parameterSet.SetValueRange(GetParameters(), ParameterSource.ChromosomeOperationDefault);
 
-            ConflictDetectors = conflictDetectors;
+            ConflictDetectors = conflictDetectors.Cast<INeighborhoodConflictDetector>().ToList();
 
             _creators = new List<IChromosomeCreator>()
             {
-                new SortedSubsetLeftToRightCreator(size, random, conflictDetectors)
+                new SortedSubsetLeftToRightCreator(size, random, ConflictDetectors)
             };
 
             _crossovers = new List<ICrossover>()
             {
-                new TwoPointCrossover(random, parameterSet, conflictDetectors),
-                new OnePointCrossover(random, parameterSet, conflictDetectors)
+                new TwoPointCrossover(random, parameterSet, ConflictDetectors),
+                new OnePointCrossover(random, parameterSet, ConflictDetectors)
             };
 
             _mutations = new List<IMutation>()
             {
                 //new CreateNewSectionMutation(random, parameterSet, conflictDetector),
-                new EliminateSectionMutation(random, parameterSet, conflictDetectors),
-                new ReplaceOneGeneMutation(random, parameterSet, conflictDetectors),
-                new SwapThreeRangeMutation(random, parameterSet, conflictDetectors),
-                new SwapTwoRangeMutation(random, parameterSet, conflictDetectors)
+                new EliminateSectionMutation(random, parameterSet, ConflictDetectors),
+                new ReplaceOneGeneMutation(random, parameterSet, ConflictDetectors),
+                new SwapThreeRangeMutation(random, parameterSet, ConflictDetectors),
+                new SwapTwoRangeMutation(random, parameterSet, ConflictDetectors)
             };
         }
 
