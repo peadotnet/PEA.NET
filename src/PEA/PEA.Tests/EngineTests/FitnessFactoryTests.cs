@@ -13,26 +13,25 @@ namespace Pea.Tests.EngineTests
         private static readonly IFitnessFactory Factory = new FitnessFactory();
 
         [Theory]
-        [InlineData(1.0, 2.0)]
-        [InlineData(2.0, 1.0)]
-        [InlineData(1.0, 1.0)]
-        public void GivenOneMaximizedObjective_WhenCreateComparer_ThenComparesLikeAllMaximizedOfOne(double x, double y)
+        [InlineData(1.0, 2.0, 1)]
+        [InlineData(2.0, 1.0, -1)]
+        [InlineData(1.0, 1.0, 0)]
+        public void GivenOneMaximizedObjective_WhenCreateComparer_ThenTheLargerValueWins(double x, double y, int expected)
         {
             var description = new FitnessDescription(new[] { Maximize(0) });
 
             var comparer = Factory.CreateComparer(description);
 
             comparer.IsMultiObjective.Should().BeFalse();
-            comparer.Compare(new[] { x }, new[] { y })
-                .Should().Be(FitnessComparer.CreateAllMaximized(1).Compare(new[] { x }, new[] { y }));
+            comparer.Compare(new[] { x }, new[] { y }).Should().Be(expected);
         }
 
         [Theory]
-        [InlineData(1.0, 1.0, 2.0, 2.0)]
-        [InlineData(2.0, 2.0, 1.0, 1.0)]
-        [InlineData(1.0, 2.0, 2.0, 1.0)]
-        [InlineData(1.0, 1.0, 1.0, 2.0)]
-        public void GivenTwoMaximizedParetoMembers_WhenCreateComparer_ThenComparesLikeAllMaximizedOfTwo(double x0, double x1, double y0, double y1)
+        [InlineData(1.0, 1.0, 2.0, 2.0, 1)]
+        [InlineData(2.0, 2.0, 1.0, 1.0, -1)]
+        [InlineData(1.0, 2.0, 2.0, 1.0, 0)]
+        [InlineData(1.0, 1.0, 1.0, 2.0, 1)]
+        public void GivenTwoMaximizedParetoMembers_WhenCreateComparer_ThenTheDominatingVectorWins(double x0, double x1, double y0, double y1, int expected)
         {
             var description = new FitnessDescription(
                 Array.Empty<ObjectiveDescription>(),
@@ -41,8 +40,7 @@ namespace Pea.Tests.EngineTests
             var comparer = Factory.CreateComparer(description);
 
             comparer.IsMultiObjective.Should().BeTrue();
-            comparer.Compare(new[] { x0, x1 }, new[] { y0, y1 })
-                .Should().Be(FitnessComparer.CreateAllMaximized(2).Compare(new[] { x0, x1 }, new[] { y0, y1 }));
+            comparer.Compare(new[] { x0, x1 }, new[] { y0, y1 }).Should().Be(expected);
         }
 
         [Theory]
