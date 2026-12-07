@@ -1,10 +1,12 @@
 ﻿using Pea.Fitness;
 using Pea.Population;
 using System;
+using System.Diagnostics;
+using System.Linq;
 
 namespace Pea.StopCriteria.Implementation
 {
-    public class FitnessLimitExceededStopCriteria : IStopCriteria
+    internal class FitnessLimitExceededStopCriteria : IStopCriteria
     {
         private readonly double[] _fitnessLimit;
 
@@ -12,6 +14,10 @@ namespace Pea.StopCriteria.Implementation
 
         public FitnessLimitExceededStopCriteria(params double[] fitnessLimit)
         {
+            Debug.Assert(fitnessLimit != null, "fitnessLimit is null");
+            Debug.Assert(fitnessLimit.Length > 0, "fitnessLimit is empty");
+            Debug.Assert(!fitnessLimit.Any(double.IsNaN), "fitnessLimit contains NaN");
+
             _fitnessLimit = fitnessLimit;
         }
 

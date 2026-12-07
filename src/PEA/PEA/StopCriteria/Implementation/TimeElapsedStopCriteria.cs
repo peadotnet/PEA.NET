@@ -4,18 +4,15 @@ using System.Diagnostics;
 
 namespace Pea.StopCriteria.Implementation
 {
-    public class TimeOutStopCriteria : IStopCriteria
+    internal class TimeOutStopCriteria : IStopCriteria
     {
         public int TimeoutMilliseconds { get; set; }
         public Stopwatch StopWatch { get; private set; } = null;
 
-        public TimeOutStopCriteria()
-        {
-            TimeoutMilliseconds = 600000;
-        }
-
         public TimeOutStopCriteria(int timeoutMilliseconds)
         {
+            Debug.Assert(timeoutMilliseconds > 0, "timeoutMilliseconds must be greater than 0");
+
             TimeoutMilliseconds = timeoutMilliseconds;
         }
 

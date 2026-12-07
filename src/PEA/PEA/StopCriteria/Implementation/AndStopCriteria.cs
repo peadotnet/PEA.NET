@@ -1,15 +1,19 @@
 ﻿using Pea.Fitness;
 using Pea.Population;
+using System.Diagnostics;
 
 namespace Pea.StopCriteria.Implementation
 {
-    public class AndStopCriteria : IStopCriteria
+    internal class AndStopCriteria : IStopCriteria
     {
         public IStopCriteria Criteria1 { get; }
         public IStopCriteria Criteria2 { get; }
 
         public AndStopCriteria(IStopCriteria criteria1, IStopCriteria criteria2)
         {
+            Debug.Assert(criteria1 != null, "criteria1 is null");
+            Debug.Assert(criteria2 != null, "criteria2 is null");
+
             Criteria1 = criteria1;
             Criteria2 = criteria2;
         }
