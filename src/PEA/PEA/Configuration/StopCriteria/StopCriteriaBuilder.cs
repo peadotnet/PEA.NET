@@ -1,6 +1,7 @@
 ﻿using Pea.StopCriteria;
 using Pea.StopCriteria.Implementation;
 using System;
+using System.Linq;
 
 namespace Pea.Configuration.StopCriteria
 {
@@ -46,11 +47,12 @@ namespace Pea.Configuration.StopCriteria
         /// <param name="fitnessLimit">The fitness values to exceed. They are copied, so changing the array later has no effect.</param>
         /// <returns>The condition built so far; continue it with <c>Or()</c> or <c>And()</c>, or return it.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="fitnessLimit"/> is <see langword="null"/>.</exception>
-        /// <exception cref="ArgumentException"><paramref name="fitnessLimit"/> is empty.</exception>
+        /// <exception cref="ArgumentException"><paramref name="fitnessLimit"/> is empty or contains <see cref="double.NaN"/>.</exception>
         public StopCriteriaDefinition FitnessLimitExceeded(params double[] fitnessLimit)
         {
             if (fitnessLimit == null) throw new ArgumentNullException(nameof(fitnessLimit));
             if (fitnessLimit.Length == 0) throw new ArgumentException($"The {nameof(fitnessLimit)} must contain at least one value.", nameof(fitnessLimit));
+            if (fitnessLimit.Any(x => double.IsNaN(x))) throw new ArgumentException($"The {nameof(fitnessLimit)} must not contain NaN.", nameof(fitnessLimit));
 
             var limit = (double[])fitnessLimit.Clone();
             return Complete(() => new FitnessLimitExceededStopCriteria(limit));

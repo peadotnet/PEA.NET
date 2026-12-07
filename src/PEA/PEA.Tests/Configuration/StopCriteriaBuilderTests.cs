@@ -106,6 +106,16 @@ namespace Pea.Tests.Configuration
             stopWhen.Should().ThrowExactly<ArgumentException>().WithParameterName("fitnessLimit");
         }
 
+        [Fact]
+        public void GivenALimitValueThatIsNaN_WhenFitnessLimitExceeded_ThenThrowsArgument()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action stopWhen = () => builder.StopWhen(s => s.FitnessLimitExceeded(1.0, double.NaN));
+
+            stopWhen.Should().ThrowExactly<ArgumentException>().WithParameterName("fitnessLimit");
+        }
+
         private static PeaSettings BuildWithStop(Func<StopCriteriaBuilder, StopCriteriaDefinition> configure)
         {
             return new PeaSettingsBuilder().StopWhen(configure).Build();
