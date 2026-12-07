@@ -3,7 +3,7 @@ using Pea.Fitness;
 using System;
 using System.Linq;
 
-namespace Pea.Configuration
+namespace Pea.Configuration.Fitness
 {
     /// <summary>
     /// The members of a Pareto comparison built so far.

@@ -1,4 +1,5 @@
-﻿using Pea.Configuration.Implementation;
+﻿using Pea.Configuration.Fitness;
+using Pea.Configuration.Implementation;
 using Pea.Configuration.StopCriteria;
 using Pea.Engine;
 using Pea.Entity;

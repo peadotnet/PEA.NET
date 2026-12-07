@@ -1,7 +1,7 @@
 ﻿using Pea.Configuration.Implementation;
 using System.Linq;
 
-namespace Pea.Configuration
+namespace Pea.Configuration.Fitness
 {
     public class FitnessDefinition
     {
