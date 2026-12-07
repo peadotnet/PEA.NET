@@ -23,7 +23,7 @@ namespace PEA_VehicleScheduling_Example
 
             optimizer.Settings.WithFitness(f => f.Pareto(p => p.Maximize(0).AndMaximize(1)));
 
-            optimizer.Settings.StopWhen().TimeoutElapsed(120 * 1000);
+            optimizer.Settings.StopWhen(s => s.TimeoutElapsed(120 * 1000));
 
             optimizer.SetParameter(Pea.Engine.ParameterNames.IslandsCount, 1);
 

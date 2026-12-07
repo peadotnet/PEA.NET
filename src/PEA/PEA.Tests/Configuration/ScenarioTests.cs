@@ -13,7 +13,7 @@ namespace Pea.Tests.Configuration
             var settings = new PeaSettingsBuilder();
             settings.AddSubProblem("Berlin52", new TravelingSalesman(52))
                 .AddConflictDetector<AllRightConflictDetector>();
-            settings.StopWhen().TimeoutElapsed(10000);
+            settings.StopWhen(s => s.TimeoutElapsed(10000));
         }
 
         [Fact]

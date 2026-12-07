@@ -45,7 +45,6 @@ namespace Pea.Tests.EngineTests
             builder.WithRandom<FastRandom>().WithSeed(Seed);
             builder.AddSubProblem(SubProblemKey, new VehicleScheduling(20))
                 .AddConflictDetector<DifferentParityConflictDetector>();
-            builder.StopWhen().IterationsReached(1);
             var settings = builder.Build();
 
             Action create = () => IslandEngineFactory.Create(SubProblemKey, settings, Seed);
@@ -58,7 +57,6 @@ namespace Pea.Tests.EngineTests
             var builder = new PeaSettingsBuilder();
             builder.WithRandom<FastRandom>().WithSeed(Seed);
             builder.AddSubProblem(SubProblemKey, new TravelingSalesman(10));
-            builder.StopWhen().IterationsReached(1);
             return builder.Build();
         }
     }

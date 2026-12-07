@@ -1,4 +1,5 @@
 ﻿using Pea.Configuration.Implementation;
+using Pea.Configuration.StopCriteria;
 using Pea.Engine;
 using Pea.Entity;
 using Pea.Evaluation;
@@ -15,7 +16,8 @@ namespace Pea.Configuration
     {
         protected PeaSettings Settings = new PeaSettings();
         protected List<SubProblemBuilder> SubProblems = new List<SubProblemBuilder>();
-        protected StopCriteriaBuilder StopCriteria;
+
+        private StopCriteriaDefinition _stopCriteria = new StopCriteriaBuilder().TimeoutElapsed(10_000);
 
         protected MigrationStrategyBuilder MigrationStrategyBuilder;
 
@@ -33,10 +35,40 @@ namespace Pea.Configuration
             return problemBuilder;
         }
 
-        public StopCriteriaBuilder StopWhen()
+        /// <summary>Sets when the optimization stops.</summary>
+        /// <param name="configure">
+        /// Builds the stop criteria on the given <see cref="StopCriteriaBuilder"/>, for example
+        /// <c>s => s.FitnessLimitExceeded(-7545).Or().IterationsReached(4_500_000)</c>.
+        /// </param>
+        /// <returns>This builder.</returns>
+        /// <remarks>
+        /// <para>Without a call to this method the run stops after 10 seconds: long enough to try the
+        /// configuration and see the errors that only show at run time.</para>
+        /// <para><c>Or()</c> and <c>And()</c> combine from left to right, without precedence:
+        /// <c>s => s.TimeoutElapsed(60_000).Or().IterationsReached(1_000).And().FitnessLimitExceeded(0)</c>
+        /// stops when the time or the iteration count is reached and the fitness limit is exceeded.
+        /// To combine a group first, nest it:
+        /// <c>s => s.TimeoutElapsed(60_000).Or(n => n.IterationsReached(1_000).And().FitnessLimitExceeded(0))</c>.</para>
+        /// <para>Each <see cref="Build"/> creates new criteria, so two runs built from this builder share no
+        /// countdown or stopwatch.</para>
+        /// <para>If this method is called more than once, the last successful call is used;
+        /// a call that throws keeps the previous setting.</para>
+        /// </remarks>
+        /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="configure"/> returns <see langword="null"/>,
+        /// or calls <c>FitnessLimitExceeded</c> without values.</exception>
+        public PeaSettingsBuilder StopWhen(Func<StopCriteriaBuilder, StopCriteriaDefinition> configure)
         {
-            StopCriteria = StopCriteriaBuilder.StopWhen();
-            return StopCriteria;
+            if (configure == null)  throw new ArgumentNullException(nameof(configure));
+
+            var definition = configure(new StopCriteriaBuilder());
+            if (definition == null)
+            {
+                throw new ArgumentException("The configure function returned null; return the definition built on its StopCriteriaBuilder argument.", nameof(configure));
+            }
+
+            _stopCriteria = definition;
+            return this;
         }
 
         /// <summary>
@@ -172,7 +204,7 @@ namespace Pea.Configuration
                 Settings.SubProblemList.Add(subProblem.Build());
             }
 
-            Settings.StopCriteria = StopCriteria.Build();
+            Settings.StopCriteria = _stopCriteria.Create();
 
             return Settings;
         }

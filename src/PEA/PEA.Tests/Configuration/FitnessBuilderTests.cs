@@ -181,7 +181,6 @@ namespace Pea.Tests.Configuration
         private static PeaSettings BuildWithFitness(Func<FitnessBuilder, FitnessDefinition> configure)
         {
             var builder = new PeaSettingsBuilder().WithFitness(configure);
-            builder.StopWhen().IterationsReached(1);
             return builder.Build();
         }
 
