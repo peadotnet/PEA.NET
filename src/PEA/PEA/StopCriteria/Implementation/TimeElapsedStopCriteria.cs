@@ -6,7 +6,7 @@ namespace Pea.StopCriteria.Implementation
 {
     internal class TimeOutStopCriteria : IStopCriteria
     {
-        public int TimeoutMilliseconds { get; set; }
+        public int TimeoutMilliseconds { get; private set; }
         public Stopwatch StopWatch { get; private set; } = null;
 
         public TimeOutStopCriteria(int timeoutMilliseconds)
