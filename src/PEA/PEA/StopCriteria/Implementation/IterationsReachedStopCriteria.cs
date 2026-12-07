@@ -1,19 +1,17 @@
 ﻿using Pea.Fitness;
 using Pea.Population;
+using System.Diagnostics;
 
 namespace Pea.StopCriteria.Implementation
 {
-    public class IterationsReachedStopCriteria : IStopCriteria
+    internal class IterationsReachedStopCriteria : IStopCriteria
     {
         public int Counter { get; set; }
 
-        public IterationsReachedStopCriteria()
-        {
-            Counter = 60 * 1000 * 100;
-        }
-
         public IterationsReachedStopCriteria(int counter) 
         {
+            Debug.Assert(counter > 0, "counter must be greater than 0");
+
             Counter = counter;
         }
 
