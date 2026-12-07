@@ -3,7 +3,7 @@ using Pea.Fitness;
 using System;
 using System.Linq;
 
-namespace Pea.Configuration
+namespace Pea.Configuration.Fitness
 {
     public sealed class FitnessLevels : FitnessDefinition
     {

@@ -2,7 +2,7 @@
 using Pea.Fitness;
 using System;
 
-namespace Pea.Configuration
+namespace Pea.Configuration.Fitness
 {
     public sealed class FitnessBuilder
     {

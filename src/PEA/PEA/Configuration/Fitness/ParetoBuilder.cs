@@ -2,7 +2,7 @@
 using Pea.Fitness;
 using System;
 
-namespace Pea.Configuration
+namespace Pea.Configuration.Fitness
 {
     /// <summary>
     /// Starts the members of a Pareto comparison. The library passes an instance to the configure function of

@@ -1,6 +1,7 @@
 using System;
 using FluentAssertions;
 using Pea.Configuration;
+using Pea.Configuration.Fitness;
 using Pea.Configuration.Implementation;
 using Pea.Fitness;
 using Xunit;
