@@ -68,7 +68,7 @@ namespace Pea.Tests.EngineTests
             builder.WithEntityType<PlainEntity>().WithEvaluation<TEvaluation>();
             builder.SetParameter(Algorithm.ParameterNames.PopulationInitTimeout, 1000);
             if (restartStrategy != null) builder.WithRestartStrategy(restartStrategy);
-            builder.StopWhen().IterationsReached(300);
+            builder.StopWhen(s => s.IterationsReached(300));
             return builder.Build();
         }
 

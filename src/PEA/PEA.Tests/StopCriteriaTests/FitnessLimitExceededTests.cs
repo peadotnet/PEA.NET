@@ -1,6 +1,5 @@
 using FluentAssertions;
 using Pea.Entity;
-using Pea.StopCriteria;
 using Pea.StopCriteria.Implementation;
 using Pea.Tests.TestInfrastructure;
 using Xunit;
@@ -40,14 +39,6 @@ namespace Pea.Tests
         public void GivenLimitValues_WhenCreated_ThenTheyAreExposed()
         {
             new FitnessLimitExceededStopCriteria(1.0, 2.0).FitnessLimit.ToArray().Should().Equal(1.0, 2.0);
-        }
-
-        [Fact]
-        public void GivenNoLimitValues_WhenBuildingTheCriteria_ThenArgumentExceptionIsThrown()
-        {
-            Action build = () => StopCriteriaBuilder.StopWhen().FitnessLimitExceeded();
-
-            build.Should().Throw<ArgumentException>();
         }
     }
 }

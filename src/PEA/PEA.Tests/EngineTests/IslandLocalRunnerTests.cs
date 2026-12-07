@@ -40,7 +40,7 @@ namespace Pea.Tests.EngineTests
             builder.AddSubProblem("TSP", new TravelingSalesman(10));
             builder.WithEntityType<PlainEntity>().WithEvaluation<TEvaluation>();
             builder.SetParameter(Algorithm.ParameterNames.PopulationInitTimeout, 1000);
-            builder.StopWhen().IterationsReached(10);
+            builder.StopWhen(s => s.IterationsReached(10));
             return builder.Build();
         }
 

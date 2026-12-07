@@ -4,6 +4,7 @@ using Pea.Configuration;
 using Pea.Configuration.Implementation;
 using Pea.Fitness;
 using Xunit;
+using static Pea.Tests.TestInfrastructure.StopCriteriaDescriptions;
 
 namespace Pea.Tests.Configuration
 {
@@ -25,7 +26,6 @@ namespace Pea.Tests.Configuration
             var builder = new PeaSettingsBuilder()
                 .WithFitness(f => f.Maximize(0))
                 .WithFitness(f => f.Minimize(0));
-            builder.StopWhen().IterationsReached(1);
 
             var settings = builder.Build();
 
@@ -96,7 +96,6 @@ namespace Pea.Tests.Configuration
         public void GivenEarlierFitness_WhenWithFitnessHasDuplicateIndex_ThenTheEarlierFitnessIsKept()
         {
             var builder = new PeaSettingsBuilder().WithFitness(f => f.Maximize(0));
-            builder.StopWhen().IterationsReached(1);
 
             var rejected = Record.Exception(() => builder.WithFitness(f => f.Minimize(1).ThenMinimize(1)));
 
@@ -122,10 +121,72 @@ namespace Pea.Tests.Configuration
             settings.Fitness.Should().BeEquivalentTo(Levels(Objective(1, Goal.Minimize)));
         }
 
+        [Fact]
+        public void GivenBuilder_WhenStopWhen_ThenReturnsTheSameBuilder()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            var returned = builder.StopWhen(s => s.IterationsReached(1));
+
+            returned.Should().BeSameAs(builder);
+        }
+
+        [Fact]
+        public void GivenNoStopWhen_WhenBuild_ThenTheRunStopsAfterTenSeconds()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            var settings = builder.Build();
+
+            Describe(settings.StopCriteria).Should().Be("Timeout(10000)");
+        }
+
+        [Fact]
+        public void GivenStopWhenCalledTwice_WhenBuild_ThenTheLastCallWins()
+        {
+            var builder = new PeaSettingsBuilder()
+                .StopWhen(s => s.IterationsReached(1))
+                .StopWhen(s => s.TimeoutElapsed(2000));
+
+            var settings = builder.Build();
+
+            Describe(settings.StopCriteria).Should().Be("Timeout(2000)");
+        }
+
+        [Fact]
+        public void GivenNullConfigure_WhenStopWhen_ThenThrowsArgumentNull()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action stopWhen = () => builder.StopWhen(null!);
+
+            stopWhen.Should().Throw<ArgumentNullException>().WithParameterName("configure");
+        }
+
+        [Fact]
+        public void GivenConfigureReturningNull_WhenStopWhen_ThenThrowsArgument()
+        {
+            var builder = new PeaSettingsBuilder();
+
+            Action stopWhen = () => builder.StopWhen(s => null!);
+
+            stopWhen.Should().ThrowExactly<ArgumentException>().WithParameterName("configure");
+        }
+
+        [Fact]
+        public void GivenEarlierStopWhen_WhenStopWhenReturnsNull_ThenTheEarlierCriteriaIsKept()
+        {
+            var builder = new PeaSettingsBuilder().StopWhen(s => s.IterationsReached(1));
+
+            var rejected = Record.Exception(() => builder.StopWhen(s => null!));
+
+            rejected.Should().BeOfType<ArgumentException>();
+            Describe(builder.Build().StopCriteria).Should().Be("Iterations(1)");
+        }
+
         private static PeaSettings BuildWithFitness(Func<FitnessBuilder, FitnessDefinition> configure)
         {
             var builder = new PeaSettingsBuilder().WithFitness(configure);
-            builder.StopWhen().IterationsReached(1);
             return builder.Build();
         }
 

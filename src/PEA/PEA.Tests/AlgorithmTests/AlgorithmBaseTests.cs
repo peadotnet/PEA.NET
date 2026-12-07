@@ -17,7 +17,7 @@ namespace Pea.Tests.AlgorithmTests
             var optimizer = Optimizer.Create();
             optimizer.Settings.AddSubProblem("POS", new SlowScenario());
             optimizer.Settings.WithEntityType<TestEntity>().WithEvaluation<TestEvaluation>();
-            optimizer.Settings.StopWhen().TimeoutElapsed(20000);                
+            optimizer.Settings.StopWhen(s => s.TimeoutElapsed(20000));                
             optimizer.SetParameter(Algorithm.ParameterNames.PopulationInitTimeout, 250);
             optimizer.SetParameter(Engine.ParameterNames.IslandsCount, 1);
 
