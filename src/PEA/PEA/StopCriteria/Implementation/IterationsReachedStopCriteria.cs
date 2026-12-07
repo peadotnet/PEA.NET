@@ -6,7 +6,7 @@ namespace Pea.StopCriteria.Implementation
 {
     internal class IterationsReachedStopCriteria : IStopCriteria
     {
-        public int Counter { get; set; }
+        public int Counter { get; private set; }
 
         public IterationsReachedStopCriteria(int counter) 
         {
