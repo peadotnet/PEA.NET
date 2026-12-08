@@ -47,10 +47,11 @@ namespace PEA_TSP_Example
             optimizer.Settings.WithRandom<FastRandom>().WithSeed(20250421); //(Environment.TickCount);
             optimizer.Settings.AddSubProblem("TSP", new TravelingSalesman(initData.TSPPoints.Count));
             optimizer.Settings.WithEntityType<TSPEntity>().WithEvaluation<TSPEvaluation>();
+            optimizer.Settings.WithFitness(e => e.Minimize(0));
             optimizer.Settings.WithRestartStrategy(new UnchangedMeanRestartStrategy());
             optimizer.SetParameter("TestParameter", 42.0);
 
-            optimizer.Settings.StopWhen(s => s.FitnessLimitExceeded(-7545).Or().IterationsReached(100 * 1000 * 45)); //.TimeoutElapsed(300000);
+            optimizer.Settings.StopWhen(s => s.FitnessLimitExceeded(7545).Or().IterationsReached(100 * 1000 * 45)); //.TimeoutElapsed(300000);
 
             optimizer.SetParameter(Pea.Engine.ParameterNames.IslandsCount, 1);
 
