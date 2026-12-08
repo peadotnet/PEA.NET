@@ -42,7 +42,7 @@ namespace PEA_TSP_Example
             totalDistance += GetDistance(previousPoint, firstPoint);
             tspEntity.Phenotype.Add(previousPoint);
 
-            fitness[0] = -1 * totalDistance; 
+            fitness[0] = totalDistance;
             tspEntity.TotalDistance = totalDistance;
 
             EntityCount++;
