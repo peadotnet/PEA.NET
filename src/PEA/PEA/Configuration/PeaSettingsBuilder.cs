@@ -51,8 +51,6 @@ namespace Pea.Configuration
         /// stops when the time or the iteration count is reached and the fitness limit is exceeded.
         /// To combine a group first, nest it:
         /// <c>s => s.TimeoutElapsed(60_000).Or(n => n.IterationsReached(1_000).And().FitnessLimitExceeded(0))</c>.</para>
-        /// <para>Each <see cref="Build"/> creates new criteria, so two runs built from this builder share no
-        /// countdown or stopwatch.</para>
         /// <para>If this method is called more than once, the last successful call is used;
         /// a call that throws keeps the previous setting.</para>
         /// </remarks>
@@ -198,6 +196,10 @@ namespace Pea.Configuration
             return this;
 		}
 
+        /// <summary>Creates the settings of a run from this builder.</summary>
+        /// <returns>The settings of the run, with new stop criteria on each call.</returns>
+        /// <exception cref="InvalidOperationException">A <c>FitnessLimitExceeded</c> limit has a different length
+        /// than the fitness.</exception>
         public PeaSettings Build()
         {
             Settings.SubProblemList.Clear();
