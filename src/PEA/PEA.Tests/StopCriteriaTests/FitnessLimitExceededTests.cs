@@ -1,5 +1,7 @@
 using FluentAssertions;
 using Pea.Entity;
+using Pea.Fitness;
+using Pea.Fitness.Implementation;
 using Pea.StopCriteria.Implementation;
 using Pea.Tests.TestInfrastructure;
 using Xunit;
@@ -8,13 +10,14 @@ namespace Pea.Tests
 {
     public class FitnessLimitExceededTests
     {
-        private static bool MustStop(double limit, double bestFitness)
+        private static bool MustStop(double limit, double bestFitness, Goal goal = Goal.Maximize)
         {
             var population = TestPopulations.Of();
             population.Bests = new List<EntityBase> { TestEntities.WithFitness(bestFitness) };
             var criteria = new FitnessLimitExceededStopCriteria(limit);
+            var comparer = new FitnessComparer(new Objective(0, goal));
 
-            return criteria.MakeDecision(population, TestComparers.AllMaximized(1)).MustStop;
+            return criteria.MakeDecision(population, comparer).MustStop;
         }
 
         [Fact]
@@ -33,6 +36,24 @@ namespace Pea.Tests
         public void GivenBestWorseThanTheLimit_WhenDeciding_ThenItGoesOn()
         {
             MustStop(limit: -7545, bestFitness: -7849).Should().BeFalse();
+        }
+
+        [Fact]
+        public void GivenMinimizedBestBelowTheLimit_WhenDeciding_ThenItStops()
+        {
+            MustStop(limit: 7545, bestFitness: 7544.37, goal: Goal.Minimize).Should().BeTrue();
+        }
+
+        [Fact]
+        public void GivenMinimizedBestEqualToTheLimit_WhenDeciding_ThenItGoesOn()
+        {
+            MustStop(limit: 7545, bestFitness: 7545, goal: Goal.Minimize).Should().BeFalse();
+        }
+
+        [Fact]
+        public void GivenMinimizedBestAboveTheLimit_WhenDeciding_ThenItGoesOn()
+        {
+            MustStop(limit: 7545, bestFitness: 7849, goal: Goal.Minimize).Should().BeFalse();
         }
 
         [Fact]
