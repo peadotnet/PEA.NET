@@ -26,7 +26,7 @@ namespace Pea.Configuration.StopCriteria
         {
             if (countdownInitValue < 1) throw new ArgumentOutOfRangeException(nameof(countdownInitValue));
 
-            return Complete(() => new IterationsReachedStopCriteria(countdownInitValue));
+            return Complete(() => new IterationsReachedStopCriteria(countdownInitValue), Array.Empty<int>());
         }
 
         /// <summary>Stops the run when the given time has elapsed.</summary>
@@ -37,7 +37,7 @@ namespace Pea.Configuration.StopCriteria
         {
             if (timeoutMilliseconds < 1) throw new ArgumentOutOfRangeException(nameof(timeoutMilliseconds));
 
-            return Complete(() => new TimeOutStopCriteria(timeoutMilliseconds));
+            return Complete(() => new TimeOutStopCriteria(timeoutMilliseconds), Array.Empty<int>());
         }
 
         /// <summary>
@@ -55,19 +55,21 @@ namespace Pea.Configuration.StopCriteria
             if (fitnessLimit.Any(x => double.IsNaN(x))) throw new ArgumentException($"The {nameof(fitnessLimit)} must not contain NaN.", nameof(fitnessLimit));
 
             var limit = (double[])fitnessLimit.Clone();
-            return Complete(() => new FitnessLimitExceededStopCriteria(limit));
+            return Complete(() => new FitnessLimitExceededStopCriteria(limit), new int[] { limit.Length });
         }
 
-        internal StopCriteriaDefinition Complete(Func<IStopCriteria> createRight)
+        internal StopCriteriaDefinition Complete(Func<IStopCriteria> createRight, int[] limitLengths)
         {
             if (_left == null)
             {
-                return new StopCriteriaDefinition(createRight);
+                return new StopCriteriaDefinition(createRight, limitLengths);
             }
 
             var left = _left;
             var op = _operator;
-            return new StopCriteriaDefinition(() => Combine(op, left.Create(), createRight()));
+            var combinedLimitLengths = left.LimitLengths.Concat(limitLengths).ToArray();
+
+            return new StopCriteriaDefinition(() => Combine(op, left.Create(), createRight()), combinedLimitLengths);
         }
 
         private static IStopCriteria Combine(StopCriteriaOperator op, IStopCriteria left, IStopCriteria right)

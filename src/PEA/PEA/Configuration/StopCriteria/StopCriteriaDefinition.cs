@@ -11,7 +11,13 @@ namespace Pea.Configuration.StopCriteria
     {
         private readonly Func<IStopCriteria> _create;
 
-        internal StopCriteriaDefinition(Func<IStopCriteria> create) { _create = create; }
+        internal int[] LimitLengths { get; }
+
+        internal StopCriteriaDefinition(Func<IStopCriteria> create, int[] limitLengths)
+        {
+            _create = create;
+            LimitLengths = limitLengths;
+        }
 
         internal IStopCriteria Create() => _create();
 
@@ -56,7 +62,7 @@ namespace Pea.Configuration.StopCriteria
         public StopCriteriaDefinition Or(Func<StopCriteriaBuilder, StopCriteriaDefinition> configure)
         {
             var nested = BuildNested(configure);
-            return Or().Complete(nested.Create);
+            return Or().Complete(nested.Create, nested.LimitLengths);
         }
 
         /// <summary>
@@ -72,7 +78,7 @@ namespace Pea.Configuration.StopCriteria
         public StopCriteriaDefinition And(Func<StopCriteriaBuilder, StopCriteriaDefinition> configure)
         {
             var nested = BuildNested(configure);
-            return And().Complete(nested.Create);
+            return And().Complete(nested.Create, nested.LimitLengths);
         }
 
         private static StopCriteriaDefinition BuildNested(Func<StopCriteriaBuilder, StopCriteriaDefinition> configure)
