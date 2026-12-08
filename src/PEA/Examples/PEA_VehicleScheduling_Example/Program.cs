@@ -21,7 +21,7 @@ namespace PEA_VehicleScheduling_Example
             optimizer.Settings.WithEntityType<VehicleSchedulingEntity>()
                 .WithEvaluation<VSEvaluation>();    //TODO: WithCreator
 
-            optimizer.Settings.WithFitness(f => f.Pareto(p => p.Maximize(0).AndMaximize(1)));
+            optimizer.Settings.WithFitness(f => f.Pareto(p => p.Minimize(0).AndMinimize(1)));
 
             optimizer.Settings.StopWhen(s => s.TimeoutElapsed(120 * 1000));
 
