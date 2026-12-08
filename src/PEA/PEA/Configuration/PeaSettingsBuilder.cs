@@ -10,6 +10,7 @@ using Pea.Rnd;
 using Pea.StopCriteria;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Pea.Configuration
 {
@@ -205,9 +206,27 @@ namespace Pea.Configuration
                 Settings.SubProblemList.Add(subProblem.Build());
             }
 
+            var fitnessLength = FitnessLengthOf(Settings.Fitness);
+            if (_stopCriteria.LimitLengths.Any(l => l != fitnessLength))
+            {
+                throw new InvalidOperationException($"The FitnessLimitExceeded limit length must equal the fitness length ({fitnessLength}), which is the largest fitness index + 1.");
+            }
+
             Settings.StopCriteria = _stopCriteria.Create();
 
             return Settings;
+        }
+
+        private static int FitnessLengthOf(FitnessDescription? description)
+        {
+            if (description == null)
+            {
+                return 1;
+            }
+
+            var levelIndices = description.Levels.Select(level => level.Index);
+            var memberIndices = description.ParetoMembers.SelectMany(member => member.Levels).Select(level => level.Index);
+            return levelIndices.Concat(memberIndices).Max() + 1;
         }
     }
 }

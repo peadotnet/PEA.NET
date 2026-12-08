@@ -185,6 +185,158 @@ namespace Pea.Tests.Configuration
             Describe(builder.Build().StopCriteria).Should().Be("Iterations(1)");
         }
 
+        [Fact]
+        public void GivenALimitLongerThanTheFitness_WhenBuild_ThenThrowsInvalidOperation()
+        {
+            var builder = new PeaSettingsBuilder()
+                .WithFitness(f => f.Maximize(0).ThenMinimize(1))
+                .StopWhen(s => s.FitnessLimitExceeded(1.0, 2.0, 3.0));
+
+            Action build = () => builder.Build();
+
+            build.Should().ThrowExactly<InvalidOperationException>()
+                .WithMessage("The FitnessLimitExceeded limit length must equal the fitness length (2), which is the largest fitness index + 1.");
+        }
+
+        [Fact]
+        public void GivenALimitShorterThanTheFitness_WhenBuild_ThenThrowsInvalidOperation()
+        {
+            var builder = new PeaSettingsBuilder()
+                .WithFitness(f => f.Maximize(0).ThenMinimize(1).ThenMaximize(2))
+                .StopWhen(s => s.FitnessLimitExceeded(1.0, 2.0));
+
+            Action build = () => builder.Build();
+
+            build.Should().ThrowExactly<InvalidOperationException>()
+                .WithMessage("The FitnessLimitExceeded limit length must equal the fitness length (3), which is the largest fitness index + 1.");
+        }
+
+        [Fact]
+        public void GivenNoWithFitnessAndALimitOfTwoValues_WhenBuild_ThenThrowsInvalidOperation()
+        {
+            var builder = new PeaSettingsBuilder()
+                .StopWhen(s => s.FitnessLimitExceeded(1.0, 2.0));
+
+            Action build = () => builder.Build();
+
+            build.Should().ThrowExactly<InvalidOperationException>()
+                .WithMessage("The FitnessLimitExceeded limit length must equal the fitness length (1), which is the largest fitness index + 1.");
+        }
+
+        [Fact]
+        public void GivenAGapBetweenFitnessIndices_WhenBuild_ThenTheLimitMustCoverTheLargestIndex()
+        {
+            var builder = new PeaSettingsBuilder()
+                .WithFitness(f => f.Maximize(0).ThenMinimize(2))
+                .StopWhen(s => s.FitnessLimitExceeded(1.0, 2.0, 3.0));
+
+            var settings = builder.Build();
+
+            Describe(settings.StopCriteria).Should().Be("FitnessLimit(1, 2, 3)");
+        }
+
+        [Fact]
+        public void GivenParetoMembersWithRefinedLevels_WhenBuild_ThenTheirIndicesCountInTheFitnessLength()
+        {
+            var builder = new PeaSettingsBuilder()
+                .WithFitness(f => f.Maximize(0).ThenPareto(p => p.Maximize(1).ThenMinimize(3).AndMinimize(2)))
+                .StopWhen(s => s.FitnessLimitExceeded(1.0, 2.0, 3.0, 4.0));
+
+            var settings = builder.Build();
+
+            Describe(settings.StopCriteria).Should().Be("FitnessLimit(1, 2, 3, 4)");
+        }
+
+        [Fact]
+        public void GivenStopWhenBeforeWithFitness_WhenBuild_ThenTheLimitIsCheckedAgainstTheLastFitness()
+        {
+            var builder = new PeaSettingsBuilder()
+                .StopWhen(s => s.FitnessLimitExceeded(1.0, 2.0))
+                .WithFitness(f => f.Maximize(0).ThenMinimize(1));
+
+            var settings = builder.Build();
+
+            Describe(settings.StopCriteria).Should().Be("FitnessLimit(1, 2)");
+        }
+
+        [Fact]
+        public void GivenAWrongLimitOnTheLeftOfOr_WhenBuild_ThenThrowsInvalidOperation()
+        {
+            var builder = new PeaSettingsBuilder()
+                .StopWhen(s => s.FitnessLimitExceeded(1.0, 2.0).Or().IterationsReached(5));
+
+            Action build = () => builder.Build();
+
+            build.Should().ThrowExactly<InvalidOperationException>();
+        }
+
+        [Fact]
+        public void GivenAWrongLimitOnTheRightOfAnd_WhenBuild_ThenThrowsInvalidOperation()
+        {
+            var builder = new PeaSettingsBuilder()
+                .StopWhen(s => s.IterationsReached(5).And().FitnessLimitExceeded(1.0, 2.0));
+
+            Action build = () => builder.Build();
+
+            build.Should().ThrowExactly<InvalidOperationException>();
+        }
+
+        [Fact]
+        public void GivenAWrongLimitInANestedOrDefinition_WhenBuild_ThenThrowsInvalidOperation()
+        {
+            var builder = new PeaSettingsBuilder()
+                .StopWhen(s => s.IterationsReached(5).Or(n => n.TimeoutElapsed(10).And().FitnessLimitExceeded(1.0, 2.0)));
+
+            Action build = () => builder.Build();
+
+            build.Should().ThrowExactly<InvalidOperationException>();
+        }
+
+        [Fact]
+        public void GivenAWrongLimitInANestedAndDefinition_WhenBuild_ThenThrowsInvalidOperation()
+        {
+            var builder = new PeaSettingsBuilder()
+                .StopWhen(s => s.IterationsReached(5).And(n => n.FitnessLimitExceeded(1.0, 2.0)));
+
+            Action build = () => builder.Build();
+
+            build.Should().ThrowExactly<InvalidOperationException>();
+        }
+
+        [Fact]
+        public void GivenCriteriaWithoutALimit_WhenBuild_ThenAnyFitnessLengthIsAccepted()
+        {
+            var builder = new PeaSettingsBuilder()
+                .WithFitness(f => f.Maximize(0).ThenMinimize(1))
+                .StopWhen(s => s.IterationsReached(5).Or().TimeoutElapsed(10));
+
+            var settings = builder.Build();
+
+            Describe(settings.StopCriteria).Should().Be("Or(Iterations(5), Timeout(10))");
+        }
+
+        [Fact]
+        public void GivenTwoLimitsWithTheSecondWrong_WhenBuild_ThenThrowsInvalidOperation()
+        {
+            var builder = new PeaSettingsBuilder()
+                .StopWhen(s => s.FitnessLimitExceeded(1.0).Or().FitnessLimitExceeded(1.0, 2.0));
+
+            Action build = () => builder.Build();
+
+            build.Should().ThrowExactly<InvalidOperationException>();
+        }
+
+        [Fact]
+        public void GivenTwoLimitsWithTheFirstWrong_WhenBuild_ThenThrowsInvalidOperation()
+        {
+            var builder = new PeaSettingsBuilder()
+                .StopWhen(s => s.FitnessLimitExceeded(1.0, 2.0).Or().FitnessLimitExceeded(1.0));
+
+            Action build = () => builder.Build();
+
+            build.Should().ThrowExactly<InvalidOperationException>();
+        }
+
         private static PeaSettings BuildWithFitness(Func<FitnessBuilder, FitnessDefinition> configure)
         {
             var builder = new PeaSettingsBuilder().WithFitness(configure);

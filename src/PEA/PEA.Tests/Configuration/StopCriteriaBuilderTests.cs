@@ -69,7 +69,11 @@ namespace Pea.Tests.Configuration
         [Fact]
         public void GivenLimitValues_WhenFitnessLimitExceeded_ThenTheLimitIsKept()
         {
-            var settings = BuildWithStop(s => s.FitnessLimitExceeded(1.5, -2.0));
+            var builder = new PeaSettingsBuilder()
+                .WithFitness(f => f.Maximize(0).ThenMinimize(1))
+                .StopWhen(s => s.FitnessLimitExceeded(1.5, -2.0));
+
+            var settings = builder.Build();
 
             Describe(settings.StopCriteria).Should().Be("FitnessLimit(1.5, -2)");
         }
@@ -78,7 +82,9 @@ namespace Pea.Tests.Configuration
         public void GivenTheLimitArrayChangedAfterStopWhen_WhenBuild_ThenTheLimitPassedToStopWhenIsKept()
         {
             var limit = new[] { 1.5, -2.0 };
-            var builder = new PeaSettingsBuilder().StopWhen(s => s.FitnessLimitExceeded(limit));
+            var builder = new PeaSettingsBuilder()
+                .WithFitness(f => f.Maximize(0).ThenMinimize(1))
+                .StopWhen(s => s.FitnessLimitExceeded(limit));
             limit[0] = 9.0;
 
             var settings = builder.Build();
