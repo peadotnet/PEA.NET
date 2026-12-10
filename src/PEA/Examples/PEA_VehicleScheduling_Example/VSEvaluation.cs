@@ -75,11 +75,8 @@ namespace PEA_VehicleScheduling_Example
                 //if (PMFirstTime.HasValue) entity.TotalActiveTime -= (PMFirstTime.Value - 720);
             }
 
-            var fitness0 = 1 / (1 + vsEntity.TotalDeadMileage);
-            var fitness1 = 1 / (1 + (double)vsEntity.VehiclesCount);
-
-            fitness[0] = fitness0;
-            fitness[1] = fitness1;
+            fitness[0] = vsEntity.TotalDeadMileage;
+            fitness[1] = vsEntity.VehiclesCount;
 
             //fitness.Value[2] = 1 / (1 + (double) entity.TotalActiveTime);
             //GetAverageLengthOfLongSections(chromosome.Sections);
