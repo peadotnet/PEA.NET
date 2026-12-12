@@ -1,6 +1,5 @@
 ﻿using Pea.Entity;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 
@@ -68,41 +67,9 @@ namespace Pea.Fitness.Implementation
             return result;
         }
 
-        internal bool AreEquivalent(ReadOnlySpan<double> x, ReadOnlySpan<double> y)
+        public bool AreEquivalent(ReadOnlySpan<double> x, ReadOnlySpan<double> y)
         {
             return Criterion.AllAreEquivalent(x, y, _levels);
-        }
-
-        /// <inheritdoc/>
-        public bool MergeToBests(IList<EntityBase> bests, EntityBase entity)
-        {
-            bool hasToBeAdded = true;
-
-            for (int i = bests.Count - 1; i >= 0; i--)
-            {
-                if (AreEquivalent(bests[i].FitnessValues, entity.FitnessValues))
-                {
-                    hasToBeAdded = false;
-                    break;
-                }
-
-                switch (Compare(bests[i], entity))
-                {
-                    case -1:
-                        hasToBeAdded = false;
-                        break;
-                    case 1:
-                        bests.RemoveAt(i);
-                        break;
-                }
-            }
-
-            if (hasToBeAdded)
-            {
-                bests.Add(entity);
-            }
-
-            return hasToBeAdded;
         }
     }
 }

@@ -15,6 +15,26 @@ namespace Pea.Tests.FitnessTests
                 new Pareto(new Objective(1, Goal.Maximize), new Objective(2, Goal.Maximize)));
 
         [Fact]
+        public void GivenEqualValues_WhenCheckingEquivalenceThroughTheInterface_ThenTheyAreEquivalent()
+        {
+            var comparer = TestComparers.AllMaximized(2);
+
+            var equivalent = comparer.AreEquivalent(new[] { 3.0, 1.0 }, new[] { 3.0, 1.0 });
+
+            equivalent.Should().BeTrue();
+        }
+
+        [Fact]
+        public void GivenParetoIncomparableValues_WhenCheckingEquivalenceThroughTheInterface_ThenTheyAreNotEquivalent()
+        {
+            var comparer = TestComparers.AllMaximized(2);
+
+            var equivalent = comparer.AreEquivalent(new[] { 3.0, 1.0 }, new[] { 1.0, 3.0 });
+
+            equivalent.Should().BeFalse();
+        }
+
+        [Fact]
         public void GivenOnlyTotalLevels_WhenIsMultiObjective_ThenReturnsFalse()
         {
             new FitnessComparer(new Objective(0), new Objective(1)).IsMultiObjective.Should().BeFalse();

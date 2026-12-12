@@ -47,7 +47,7 @@ namespace Pea.Engine
             var entityCreators = CreateEntityCreators(settings.SubProblemList, defaultCreator, random);
 
             //TODO: Abstract factory...
-            engine.Algorithm = algorithm.GetAlgorithm(parameterSet, entityCreators, engine.MergeToBests);
+            engine.Algorithm = algorithm.GetAlgorithm(parameterSet, entityCreators, engine.MergeToBests, engine.MakeStopDecision);
             engine.Algorithm.Selections = CreateSelections(algorithm, settings, parameterSet, random, fitnessComparer);
             engine.Algorithm.Replacements = CreateReinsertions(algorithm, settings, parameterSet, random, fitnessComparer);
             engine.Algorithm.EntityMutation = new EntityMutation(chromosomeFactories, random);
@@ -60,8 +60,8 @@ namespace Pea.Engine
 			engine.Reduction = new Population.Reduction.CleanOutTournamentLosers(random, parameterSet);
 			//engine.Reduction = new Population.Reduction.DoNothingReduction();
 
-
-			engine.Algorithm.StopCriteria = settings.StopCriteria;
+			engine.StopCriteria = settings.StopCriteria;
+            engine.Archive = algorithm.CreateArchive(fitnessComparer);
             engine.RestartStrategy = settings.RestartStrategy;
 
             return engine;

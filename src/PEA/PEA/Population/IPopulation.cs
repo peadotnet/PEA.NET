@@ -6,7 +6,6 @@ namespace Pea.Population
 {
     public interface IPopulation : IEntityList
     {
-        IList<EntityBase> Bests { get; set; }
         int MaxNumberOfEntities { get; set; }
         int MinNumberOfEntities { get; set; }
         IStatisticsArray FitnessStatistics { get; }

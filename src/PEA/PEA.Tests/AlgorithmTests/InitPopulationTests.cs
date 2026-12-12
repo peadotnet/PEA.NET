@@ -6,6 +6,7 @@ using Pea.Evaluation;
 using Pea.Fitness;
 using Pea.Fitness.Implementation;
 using Pea.Rnd;
+using Pea.StopCriteria;
 using Pea.Tests.TestInfrastructure;
 using Xunit;
 
@@ -73,7 +74,7 @@ namespace Pea.Tests.AlgorithmTests
             parameters.SetValue(ParameterNames.PopulationInitTimeout, 1000, ParameterSource.UserSetting);
 
             var creators = new SimpleProvider<IEntityCreator>().Add(new EvaluatedEntityCreator(fitness), 1.0);
-            var algorithm = new SimpleSteadyStateGeneticAlgorithm(parameters, creators, mergeToBests ?? (_ => { }));
+            var algorithm = new SimpleSteadyStateGeneticAlgorithm(parameters, creators, mergeToBests ?? (_ => { }), () => new StopDecision(false));
             algorithm.FitnessComparer = comparer;
             algorithm.SetEvaluationCallback(evaluate);
             return algorithm;

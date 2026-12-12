@@ -1,4 +1,5 @@
 ﻿using Pea.Algorithm;
+using Pea.Archive;
 using Pea.Chromosome;
 using Pea.Configuration.Implementation;
 using Pea.Entity;
@@ -10,6 +11,7 @@ using Pea.Rnd;
 using Pea.StopCriteria;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 
 namespace Pea.Engine
@@ -27,8 +29,10 @@ namespace Pea.Engine
         public IReduction Reduction { get; set; }
         public EvaluationBase Evaluation { get; set; }
         public IMigrationStrategy MigrationStrategy { get; set; }
-
-        public IRestartStrategy RestartStrategy { get; set; }// = new UnchangedMeanRestartStrategy();
+        internal IArchive Archive { get; set; }
+        private ReadOnlyCollection<EntityBase> _lastSnapshot = new ReadOnlyCollection<EntityBase>(new EntityBase[0]);
+        public IStopCriteria StopCriteria { get; set; }
+        public IRestartStrategy RestartStrategy { get; set; }
         public LaunchTravelersDelegate LaunchTravelers { get; set; }
         public int Iteration { get; set; } = 0;
 
@@ -79,10 +83,10 @@ namespace Pea.Engine
         {
             Iteration++;
 
-            if (RestartStrategy != null && RestartStrategy.ShouldRestart(Iteration, Algorithm.Population))
+            if (RestartStrategy != null && RestartStrategy.ShouldRestart(Iteration, Algorithm.Population, Archive))
             {
                 _initialization = true;
-                var remainingEntities = RestartStrategy.GetRemainingEntities(Algorithm.Population);
+                var remainingEntities = RestartStrategy.GetRemainingEntities(Algorithm.Population, Archive);
                 Algorithm.InitPopulation(remainingEntities);
                 _initialization = false;
             }
@@ -90,6 +94,11 @@ namespace Pea.Engine
             if (Algorithm.Population.Count == 0) return new StopDecision(true, "The population is empty: creating the entities timed out or every entity was lethal.");
 
             return Algorithm.RunOnce();
+        }
+
+        internal StopDecision MakeStopDecision()
+        {
+            return StopCriteria.MakeDecision(Algorithm.Population, Archive, Algorithm.FitnessComparer);
         }
 
         public void Reduct()
@@ -101,13 +110,13 @@ namespace Pea.Engine
             Debug.WriteLine($"{timeString} Mean: {stat.Mean}, Deviation: {stat.Deviation}");
         }
 
-        public void MergeToBests(IEntityList entities)
+        internal void MergeToBests(IEntityList entities)
         {
             IEntityList travelers = new EntityList(entities.Count);
             bool anyMerged = false;
             for(int e = 0; e < entities.Count; e++)
             {
-                bool merged = Algorithm.FitnessComparer.MergeToBests(Algorithm.Population.Bests, entities[e]);
+                bool merged = Archive.TryMerge(entities[e]);
                 if (merged)
                 {
                     travelers.Add(entities[e]);
@@ -119,13 +128,15 @@ namespace Pea.Engine
                 }
             }
 
+            if (anyMerged) _lastSnapshot = Archive.Snapshot();
+
             if (!_initialization && anyMerged && NewEntityMergedToBest != null)
             {
                 NewEntityMergedToBest(
                     new NewEntitiesMergedToBestEventArgs()
                     {
                         Iteration = Iteration,
-                        BestEntities = Algorithm.Population.Bests,
+                        BestEntities = _lastSnapshot,
                         FitnessStatistics = Algorithm.Population.FitnessStatistics
                     });
             }
@@ -155,7 +166,7 @@ namespace Pea.Engine
             return new NewEntitiesMergedToBestEventArgs()
             {
                 Iteration = Iteration,
-                BestEntities = Algorithm.Population.Bests,
+                BestEntities = _lastSnapshot,
                 FitnessStatistics = Algorithm.Population.FitnessStatistics
             };
         }

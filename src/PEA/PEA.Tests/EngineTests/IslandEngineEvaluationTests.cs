@@ -131,7 +131,6 @@ namespace Pea.Tests.EngineTests
             public EvaluationDelegate Callback { get; private set; } = null!;
 
             public IPopulation Population => throw new NotSupportedException();
-            public IStopCriteria StopCriteria { get; set; } = null!;
             public IProvider<IEntityCreator> EntityCreators => throw new NotSupportedException();
             public IProvider<ISelection> Selections { get; set; } = null!;
             public IEntityCrossover EntityCrossover { get; set; } = null!;

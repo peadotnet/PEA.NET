@@ -7,7 +7,6 @@ namespace Pea.Population
 {
 	public class FlatPopulation : IPopulation
     {
-        public IList<EntityBase> Bests { get; set; } = new List<EntityBase>();
         public int MaxNumberOfEntities { get; set; }
         public int MinNumberOfEntities { get; set; }
 		private IList<EntityBase> Entities { get; set; }

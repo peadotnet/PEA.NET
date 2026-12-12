@@ -28,7 +28,6 @@ namespace Pea.Engine
         void Init(IEvaluationInitData initData);
         void SetEvaluationCallback(EvaluationDelegate evaluationCallback);
         StopDecision RunOnce();
-        void MergeToBests(IEntityList entities);
         void Reduct();
         void TravelersArrived(IEntityList travelers);
 

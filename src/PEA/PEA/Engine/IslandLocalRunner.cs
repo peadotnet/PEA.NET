@@ -54,7 +54,7 @@ namespace Pea.Engine
 					c++;
 				}
 
-				return new PeaResult(stopDecision.Reasons, Engine.Algorithm.Population.Bests);
+				return new PeaResult(stopDecision.Reasons, Engine.GetCurrentState().BestEntities);
 			});
 		}
 
