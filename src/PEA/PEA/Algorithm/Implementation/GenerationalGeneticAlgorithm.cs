@@ -1,4 +1,5 @@
 ﻿using Pea.Entity;
+using Pea.Population;
 using Pea.Rnd;
 using Pea.StopCriteria;
 using System;
@@ -7,7 +8,8 @@ namespace Pea.Algorithm.Implementation
 {
 	public class GenerationalGeneticAlgorithm : GeneticAlgorithmBase
 	{
-		public GenerationalGeneticAlgorithm(ParameterSet parameters, IProvider<IEntityCreator> entityCreators, Action<IEntityList> mergeToBests, Func<StopDecision> makeStopDecision) : base(parameters, entityCreators, mergeToBests, makeStopDecision)
+		public GenerationalGeneticAlgorithm(ParameterSet parameters, IProvider<IEntityCreator> entityCreators, IPopulation population,
+			Action<IEntityList> mergeToBests, Func<StopDecision> makeStopDecision) : base(parameters, entityCreators, population, mergeToBests, makeStopDecision)
 		{
 		}
 

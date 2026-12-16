@@ -75,6 +75,26 @@ namespace Pea.Tests.EngineTests
         }
 
         [Fact]
+        public void GivenPopulationSizeInTheSettings_WhenCreate_ThenTheAlgorithmsPopulationHasThatMaximum()
+        {
+            var settings = SettingsOf(new PopulationSizeScenario(7));
+
+            var engine = IslandEngineFactory.Create(SubProblemKey, settings, Seed);
+
+            engine.Algorithm.Population.MaxNumberOfEntities.Should().Be(7);
+        }
+
+        [Fact]
+        public void GivenNoPopulationSizeInTheSettings_WhenCreate_ThenTheAlgorithmsPopulationHasTheDefaultMaximum()
+        {
+            var settings = SettingsOf(new PopulationSizeScenario(null));
+
+            var engine = IslandEngineFactory.Create(SubProblemKey, settings, Seed);
+
+            engine.Algorithm.Population.MaxNumberOfEntities.Should().Be(100);
+        }
+
+        [Fact]
         public void GivenStopCriteriaInTheSettings_WhenCreate_ThenTheEngineHoldsThem()
         {
             var settings = Settings();
@@ -134,12 +154,36 @@ namespace Pea.Tests.EngineTests
             public StopDecision MakeDecision(IPopulation population, IArchive archive, IFitnessComparer fitnessComparer) => _decision;
         }
 
-        private static PeaSettings Settings()
+        private static PeaSettings Settings() => SettingsOf(new TravelingSalesman(10));
+
+        private static PeaSettings SettingsOf(IScenario scenario)
         {
             var builder = new PeaSettingsBuilder();
             builder.WithRandom<FastRandom>().WithSeed(Seed);
-            builder.AddSubProblem(SubProblemKey, new TravelingSalesman(10));
+            builder.AddSubProblem(SubProblemKey, scenario);
             return builder.Build();
+        }
+
+        private sealed class PopulationSizeScenario : IScenario
+        {
+            private readonly int? _populationSize;
+
+            public PopulationSizeScenario(int? populationSize)
+            {
+                _populationSize = populationSize;
+            }
+
+            public SubProblemBuilder Apply(string key, SubProblemBuilder subProblemBuilder)
+            {
+                var subProblem = subProblemBuilder
+                    .WithEncoding<Pea.Chromosome.Permutation>(key)
+                    .WithAlgorithm<SteadyState>()
+                    .SetParameter("ProblemSize", 10);
+
+                return _populationSize.HasValue
+                    ? subProblem.SetParameter(Algorithm.ParameterNames.PopulationSize, _populationSize.Value)
+                    : subProblem;
+            }
         }
     }
 }

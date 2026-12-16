@@ -15,9 +15,9 @@ namespace Pea.Tests.AlgorithmTests
         [InlineData(typeof(GenerationalGenetic))]
         public void GivenAlgorithmFactory_WhenCreatingTheArchive_ThenItIsEmpty(Type factoryType)
         {
-            var factory = (IAlgorithmFactory)Activator.CreateInstance(factoryType)!;
+            var factory = TestAlgorithmFactories.Create(factoryType, TestComparers.AllMaximized(1), new ParameterSet());
 
-            var archive = factory.CreateArchive(TestComparers.AllMaximized(1));
+            var archive = factory.CreateArchive();
 
             archive.Should().BeEmpty();
         }
@@ -28,8 +28,8 @@ namespace Pea.Tests.AlgorithmTests
         public void GivenMinimizingComparer_WhenTheCreatedArchiveMerges_ThenItKeepsTheLowerValue(Type factoryType)
         {
             var lower = TestEntities.WithFitness(1.0);
-            var factory = (IAlgorithmFactory)Activator.CreateInstance(factoryType)!;
-            var archive = factory.CreateArchive(new FitnessComparer(new Objective(0, Goal.Minimize)));
+            var factory = TestAlgorithmFactories.Create(factoryType, new FitnessComparer(new Objective(0, Goal.Minimize)), new ParameterSet());
+            var archive = factory.CreateArchive();
             archive.TryMerge(TestEntities.WithFitness(2.0));
 
             archive.TryMerge(lower);

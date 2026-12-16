@@ -47,9 +47,8 @@ namespace Pea.Tests.AlgorithmTests
 
         private static IAlgorithm InitializedAlgorithm(Type factoryType, Action<IEntityList> mergeToBests, Func<StopDecision> makeStopDecision)
         {
-            var factory = (IAlgorithmFactory)Activator.CreateInstance(factoryType)!;
-            var algorithm = factory.GetAlgorithm(Parameters(), Creators(), mergeToBests, makeStopDecision);
-            algorithm.FitnessComparer = TestComparers.AllMaximized(1);
+            var factory = TestAlgorithmFactories.Create(factoryType, TestComparers.AllMaximized(1), Parameters());
+            var algorithm = factory.CreateAlgorithm(Creators(), mergeToBests, makeStopDecision);
             algorithm.Selections = new SimpleProvider<ISelection>().Add(new FirstEntitiesSelection(), 1.0);
             algorithm.EntityCrossover = new FreshEntitiesCrossover();
             algorithm.EntityMutation = new NoMutation();

@@ -11,6 +11,7 @@ namespace Pea.Population
         IStatisticsArray FitnessStatistics { get; }
         void AddRange(IEntityList entityList);
         void Remove(EntityBase entity);
+        void Clear();
         void Replace(EntityBase entity);
         void Sort(IComparer<EntityBase> comparer);
         IPopulation CloneEmpty();

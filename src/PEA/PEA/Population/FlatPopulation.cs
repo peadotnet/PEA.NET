@@ -13,7 +13,6 @@ namespace Pea.Population
         public int Count => Entities.Count;
         public IStatisticsArray FitnessStatistics { get; }
 
-
         public EntityBase this[int index]
 		{
             get
@@ -69,6 +68,15 @@ namespace Pea.Population
             Entities[index] = lastEntity;
             FitnessStatistics.Remove(entity.FitnessValues);
             Entities.RemoveAt(lastIndex);
+        }
+
+        public void Clear()
+        {
+            Entities.Clear();
+            for (int i = 0; i < FitnessStatistics.Length; i++)
+            {
+                FitnessStatistics[i] = new RunningVariance();
+            }
         }
 
         public void Replace(EntityBase entity)
