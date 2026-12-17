@@ -27,7 +27,7 @@ namespace Pea.Population.Replacement
 
         public virtual void AddEntitiesToPopulation(IPopulation population, IEntityList entities) 
         {
-            for(int i=0; i< entities.Count; i++)
+            for (int i=0; i< entities.Count; i++)
             {
                 population.Add(entities[i]);
             }

@@ -11,7 +11,7 @@ namespace Pea.Algorithm.Implementation
 {
     public abstract class GeneticAlgorithmBase : IGeneticAlgorithm
     {
-        public IPopulation Population { get; }
+        public IPopulation Population { get; protected set; }
         protected ParameterSet Parameters { get; } = new ParameterSet();
         public IProvider<IEntityCreator> EntityCreators { get; }
         public IProvider<ISelection> Selections { get; set; }

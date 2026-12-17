@@ -11,8 +11,8 @@ using System.Collections.Generic;
 
 namespace Pea.Algorithm
 {
-	public class GenerationalGenetic : AlgorithmFactory
-	{
+    public class GenerationalGenetic : AlgorithmFactory
+    {
         public GenerationalGenetic(IFitnessComparer fitnessComparer, ParameterSet parameters) : base(fitnessComparer, parameters)
         {
         }
@@ -23,20 +23,23 @@ namespace Pea.Algorithm
         }
 
         protected override IEnumerable<PeaSettingsNamedValue> GetParametersCore()
-		{
-			return new List<PeaSettingsNamedValue>(3)
-			{
-				new PeaSettingsNamedValue(Engine.ParameterNames.EvaluatorsCount, 8),
-				new PeaSettingsNamedValue(ParameterNames.SelectionRate, 0.2)
-			};
-		}
+        {
+            return new List<PeaSettingsNamedValue>(3)
+            {
+                new PeaSettingsNamedValue(Engine.ParameterNames.EvaluatorsCount, 8),
+                new PeaSettingsNamedValue(ParameterNames.SelectionRate, 0.2),
+                new PeaSettingsNamedValue(ParameterNames.Elitism, 1)
+            };
+        }
 
-		public override IList<Type> GetReinsertions()
-		{
-			return new List<Type>(1)
-			{
-				typeof(ReinsertAll)
-			};
-		}
-	}
+        public override IList<Type> GetReinsertions()
+        {
+            var elitism = Parameters.GetInt(ParameterNames.Elitism);
+            var reinsertion = elitism == 0 ? typeof(ReinsertAll) : typeof(ElitistReplacement);
+            return new List<Type>(1)
+            {
+                reinsertion
+            };
+        }
+    }
 }

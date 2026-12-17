@@ -6,27 +6,29 @@ using System;
 
 namespace Pea.Algorithm.Implementation
 {
-	public class GenerationalGeneticAlgorithm : GeneticAlgorithmBase
-	{
-		public GenerationalGeneticAlgorithm(ParameterSet parameters, IProvider<IEntityCreator> entityCreators, IPopulation population,
-			Action<IEntityList> mergeToBests, Func<StopDecision> makeStopDecision) : base(parameters, entityCreators, population, mergeToBests, makeStopDecision)
-		{
-		}
+    public class GenerationalGeneticAlgorithm : GeneticAlgorithmBase
+    {
+        private const int MinParentCount = 2;
 
-		public override StopDecision RunOnce()
-		{
-			var populationSize = Parameters.GetInt(ParameterNames.PopulationSize);
-			var selectionRate = Parameters.GetValue(ParameterNames.SelectionRate);
-			var minEntityCount = Convert.ToInt32(selectionRate * populationSize);
+        public GenerationalGeneticAlgorithm(ParameterSet parameters, IProvider<IEntityCreator> entityCreators, IPopulation population,
+            Action<IEntityList> mergeToBests, Func<StopDecision> makeStopDecision) : base(parameters, entityCreators, population, mergeToBests, makeStopDecision)
+        {
+        }
 
-			var nextGeneration = Population.CloneEmpty();
-			var parents = SelectParents(Population, minEntityCount);
-			var offspring = Crossover(parents, populationSize);
-			var mutated = Mutate(offspring);
-			var evaluated = Evaluate(mutated);
-			var inserted = Reinsert(nextGeneration, evaluated, parents, Population);
-			MergeToBests(inserted);
-			return MakeStopDecision();
-		}
-	}
+        public override StopDecision RunOnce()
+        {
+            var parentCount = Math.Max(MinParentCount, Population.MinNumberOfEntities);
+            var offspringCount = Population.MaxNumberOfEntities;
+
+            var nextGeneration = Population.CloneEmpty();
+            var parents = SelectParents(Population, parentCount);
+            var offspring = Crossover(parents, offspringCount);
+            var mutated = Mutate(offspring);
+            var evaluated = Evaluate(mutated);
+            var inserted = Reinsert(nextGeneration, evaluated, parents, Population);
+            Population = nextGeneration;
+            MergeToBests(inserted);
+            return MakeStopDecision();
+        }
+    }
 }

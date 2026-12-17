@@ -23,7 +23,7 @@ namespace Pea.Population
 
         public IPopulation CloneEmpty()
         {
-            return new FlatPopulation(MinNumberOfEntities, MaxNumberOfEntities, FitnessStatistics.Length);
+            return new FlatPopulation(FitnessStatistics.Length, MinNumberOfEntities, MaxNumberOfEntities);
         }
 
         public FlatPopulation(int fitnessLength, int minNumberOfEntities, int maxNumberOfEntities)
