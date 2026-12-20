@@ -16,6 +16,7 @@ namespace Pea.Algorithm
     public abstract class AlgorithmFactory
     {
         private const int DefaultPopulationSize = 100;
+        private const int DefaultEvaluatorsCount = 1;
         private const int DefaultTournamentSize = 4;
         private const double DefaultReductionRate = 0.9;
 
@@ -77,8 +78,10 @@ namespace Pea.Algorithm
             {
                 new PeaSettingsNamedValue(ParameterNames.PopulationSize, DefaultPopulationSize),
                 new PeaSettingsNamedValue(Population.ParameterNames.TournamentSize, DefaultTournamentSize),
-                new PeaSettingsNamedValue(Population.ParameterNames.ReductionRate, DefaultReductionRate)
+                new PeaSettingsNamedValue(Population.ParameterNames.ReductionRate, DefaultReductionRate),
+                new PeaSettingsNamedValue(Engine.ParameterNames.EvaluatorsCount, DefaultEvaluatorsCount)
             };
+
             parameters.AddRange(GetParametersCore());
             return parameters;
         }

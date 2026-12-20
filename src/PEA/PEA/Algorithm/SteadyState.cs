@@ -24,9 +24,8 @@ namespace Pea.Algorithm
 
         protected override IEnumerable<PeaSettingsNamedValue> GetParametersCore()
         {
-            return new List<PeaSettingsNamedValue>(3)
+            return new List<PeaSettingsNamedValue>(2)
             {
-                new PeaSettingsNamedValue(Engine.ParameterNames.EvaluatorsCount, 2),
                 new PeaSettingsNamedValue(ParameterNames.SubCycleRunCount, 100000),
                 new PeaSettingsNamedValue(ParameterNames.SelectionRate, 0.95)
             };

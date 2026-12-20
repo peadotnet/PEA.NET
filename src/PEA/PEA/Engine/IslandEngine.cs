@@ -35,6 +35,7 @@ namespace Pea.Engine
         public IRestartStrategy RestartStrategy { get; set; }
         public LaunchTravelersDelegate LaunchTravelers { get; set; }
         public int Iteration { get; set; } = 0;
+        public long EvaluatedEntityCount { get; private set; }
 
         private bool _initialization = false;
 
@@ -136,6 +137,7 @@ namespace Pea.Engine
                     new NewEntitiesMergedToBestEventArgs()
                     {
                         Iteration = Iteration,
+                        EvaluatedEntityCount = EvaluatedEntityCount,
                         BestEntities = _lastSnapshot,
                         FitnessStatistics = Algorithm.Population.FitnessStatistics
                     });
@@ -166,6 +168,7 @@ namespace Pea.Engine
             return new NewEntitiesMergedToBestEventArgs()
             {
                 Iteration = Iteration,
+                EvaluatedEntityCount = EvaluatedEntityCount,
                 BestEntities = _lastSnapshot,
                 FitnessStatistics = Algorithm.Population.FitnessStatistics
             };
@@ -175,7 +178,14 @@ namespace Pea.Engine
         {
             if (evaluationCallback == null) throw new ArgumentNullException(nameof(evaluationCallback));
 
-            Algorithm.SetEvaluationCallback(entities => DropLethal(evaluationCallback(entities)));
+            Algorithm.SetEvaluationCallback(entities => EvaluateAndDropLethal(evaluationCallback, entities));
+        }
+
+        private IEntityList EvaluateAndDropLethal(EvaluationDelegate evaluationCallback, IEntityList entities)
+        {
+            EvaluatedEntityCount += entities.Count;
+            var evaluated = evaluationCallback(entities);
+            return DropLethal(evaluated);
         }
 
         private static IEntityList DropLethal(IEntityList entities)

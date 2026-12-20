@@ -87,7 +87,7 @@ namespace PEA_VehicleScheduling_Example
 
             sw.Stop();
             var elapsed = sw.ElapsedMilliseconds;
-            var entities = VSEvaluation.EntityCount;
+            var entities = result.EvaluatedEntityCount;
             var speed = entities / (double)elapsed;
             Console.WriteLine($"Elapsed: {elapsed} Entities: {entities} ({speed} ent./ms)");
 

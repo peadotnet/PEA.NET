@@ -64,9 +64,23 @@ namespace Pea.Tests.AlgorithmTests
         }
 
         [Theory]
+        [InlineData(typeof(SteadyState))]
+        [InlineData(typeof(GenerationalGenetic))]
+        public void GivenFamily_WhenApplyingTheParameters_ThenOneEvaluatorIsTheDefault(Type factoryType)
+        {
+            var parameters = new ParameterSet();
+            var factory = TestAlgorithmFactories.Create(factoryType, TestComparers.AllMaximized(1), parameters);
+
+            parameters.SetValueRange(factory.GetParameters(), ParameterSource.AlgorithmDefault);
+
+            parameters.GetInt(Pea.Engine.ParameterNames.EvaluatorsCount).Should().Be(1);
+        }
+
+        [Theory]
         [InlineData(Algorithm.ParameterNames.PopulationSize, 100)]
         [InlineData(Pea.Population.ParameterNames.TournamentSize, 4)]
         [InlineData(Pea.Population.ParameterNames.ReductionRate, 0.9)]
+        [InlineData(Pea.Engine.ParameterNames.EvaluatorsCount, 1)]
         public void GivenFamilyWithoutOwnDefaults_WhenApplyingTheParameters_ThenTheCommonDefaultIsSet(string parameterName, double expected)
         {
             var parameters = new ParameterSet();
