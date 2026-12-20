@@ -1,34 +1,37 @@
 ﻿using Pea.Algorithm.Implementation;
 using Pea.Configuration.Implementation;
 using Pea.Entity;
+using Pea.Fitness;
+using Pea.Population;
 using Pea.Population.Replacement;
-using Pea.Population.Selection;
 using Pea.Rnd;
+using Pea.StopCriteria;
 using System;
 using System.Collections.Generic;
 
 namespace Pea.Algorithm
 {
-    public class SteadyState : IAlgorithmFactory
+    public class SteadyState : AlgorithmFactory
     {
-        public IAlgorithm GetAlgorithm(ParameterSet parameters, IProvider<IEntityCreator> entityCreators, Action<IEntityList> mergeToBests)
+        public SteadyState(IFitnessComparer fitnessComparer, ParameterSet parameters) : base(fitnessComparer, parameters)
         {
-            return new SimpleSteadyStateGeneticAlgorithm(parameters, entityCreators, mergeToBests);
         }
 
-        public IEnumerable<PeaSettingsNamedValue> GetParameters()
+        protected override IAlgorithm CreateAlgorithmCore(IProvider<IEntityCreator> entityCreators, IPopulation population, Action<IEntityList> mergeToBests, Func<StopDecision> makeStopDecision)
         {
-            return new List<PeaSettingsNamedValue>(3)
+            return new SimpleSteadyStateGeneticAlgorithm(Parameters, entityCreators, population, mergeToBests, makeStopDecision);
+        }
+
+        protected override IEnumerable<PeaSettingsNamedValue> GetParametersCore()
+        {
+            return new List<PeaSettingsNamedValue>(2)
             {
-                new PeaSettingsNamedValue(Population.ParameterNames.TournamentSize, 4),
-                new PeaSettingsNamedValue(Engine.ParameterNames.EvaluatorsCount, 2),
                 new PeaSettingsNamedValue(ParameterNames.SubCycleRunCount, 100000),
-                new PeaSettingsNamedValue(Population.ParameterNames.ReductionRate, 0.9),
                 new PeaSettingsNamedValue(ParameterNames.SelectionRate, 0.95)
             };
         }
 
-        public IList<Type> GetReinsertions()
+        public override IList<Type> GetReinsertions()
         {
             return new List<Type>(1)
             {
@@ -36,14 +39,5 @@ namespace Pea.Algorithm
 				//typeof(ReplaceWorstParentWithBestChildrenReinsertion)
 			};
         }
-
-        public IList<Type> GetSelections()
-        {
-            return new List<Type>(1)
-            {
-                typeof(TournamentSelection)
-            };
-        }
-
     }
 }

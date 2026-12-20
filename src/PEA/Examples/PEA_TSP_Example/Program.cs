@@ -33,7 +33,7 @@ namespace PEA_TSP_Example
             }
 
             var elapsed = sw.ElapsedMilliseconds;
-            var entities = TSPEvaluation.EntityCount;
+            var entities = result.EvaluatedEntityCount;
             var speed = entities / elapsed;
             var best = result.BestSolutions[0] as TSPEntity;
             Console.WriteLine($"Best distance: {best.TotalDistance}");

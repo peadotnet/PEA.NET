@@ -29,6 +29,9 @@
 	<AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
 	  <_Parameter1>PEA.Tests</_Parameter1>
 	</AssemblyAttribute>
+	<AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+		<_Parameter1>PEA.Benchmarks</_Parameter1>
+	</AssemblyAttribute>
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="Akka\**" />
@@ -55,7 +58,6 @@
     <Folder Include="Algorithm\Implementation\Nsga2\" />
     <Folder Include="Chromosome\Implementation\MultiSectionPermutation\" />
     <Folder Include="Chromosome\Implementation\IntegerVector\" />
-    <Folder Include="Archive\" />
     <Folder Include="Population\Implementation\" />
     <Folder Include="Util\Types\" />
   </ItemGroup>

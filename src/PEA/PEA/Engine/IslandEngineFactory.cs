@@ -33,8 +33,8 @@ namespace Pea.Engine
 
 			var engine = new IslandEngine(random, settings, parameterSet);
 
-            var algorithm = CreateAlgorithm(engine, settings);
-            var algParameters = algorithm.GetParameters();
+            var algorithmFactory = CreateAlgorithmFactory(settings, fitnessComparer, parameterSet);
+            var algParameters = algorithmFactory.GetParameters();
             parameterSet.SetValueRange(algParameters, ParameterSource.AlgorithmDefault);
 
             var conflictDetectors = CreateConflictDetectors(settings.SubProblemList);
@@ -46,22 +46,20 @@ namespace Pea.Engine
 
             var entityCreators = CreateEntityCreators(settings.SubProblemList, defaultCreator, random);
 
-            //TODO: Abstract factory...
-            engine.Algorithm = algorithm.GetAlgorithm(parameterSet, entityCreators, engine.MergeToBests);
-            engine.Algorithm.Selections = CreateSelections(algorithm, settings, parameterSet, random, fitnessComparer);
-            engine.Algorithm.Replacements = CreateReinsertions(algorithm, settings, parameterSet, random, fitnessComparer);
+            engine.Algorithm = algorithmFactory.CreateAlgorithm(entityCreators, engine.MergeToBests, engine.MakeStopDecision);
+            engine.Algorithm.Selections = CreateSelections(algorithmFactory, settings, parameterSet, random, fitnessComparer);
+            engine.Algorithm.Replacements = CreateReinsertions(algorithmFactory, settings, parameterSet, random, fitnessComparer);
             engine.Algorithm.EntityMutation = new EntityMutation(chromosomeFactories, random);
             engine.Algorithm.EntityCrossover = new EntityCrossover(chromosomeFactories, random);
 
-            engine.Algorithm.FitnessComparer = fitnessComparer;
 			engine.ConflictDetectors = conflictDetectors;
 			engine.MigrationStrategy = migrationStrategy;
 
 			engine.Reduction = new Population.Reduction.CleanOutTournamentLosers(random, parameterSet);
 			//engine.Reduction = new Population.Reduction.DoNothingReduction();
 
-
-			engine.Algorithm.StopCriteria = settings.StopCriteria;
+			engine.StopCriteria = settings.StopCriteria;
+            engine.Archive = algorithmFactory.CreateArchive();
             engine.RestartStrategy = settings.RestartStrategy;
 
             return engine;
@@ -141,10 +139,10 @@ namespace Pea.Engine
             return provider;
         }
 
-        private static IAlgorithmFactory CreateAlgorithm(IEngine engine, PeaSettings settings)
+        private static AlgorithmFactory CreateAlgorithmFactory(PeaSettings settings, IFitnessComparer fitnessComparer, ParameterSet parameterSet)
         {
             //TODO: choose first matching algorithm type from chromosomeFactories, or apply settings
-            return new SteadyState();
+            return new SteadyState(fitnessComparer, parameterSet);
         }
 
         private static IMigrationStrategy CreateMigrationStrategy(IslandEngine engine, IRandom random, IFitnessComparer fitnessComparer, ParameterSet parameters, PeaSettings settings)
@@ -157,9 +155,9 @@ namespace Pea.Engine
             return strategy;
         }
 
-        public static IProvider<ISelection> CreateSelections(IAlgorithmFactory algorithm, PeaSettings settings, ParameterSet parameterSet, IRandom random, IFitnessComparer fitnessComparer)
+        public static IProvider<ISelection> CreateSelections(AlgorithmFactory algorithmFactory, PeaSettings settings, ParameterSet parameterSet, IRandom random, IFitnessComparer fitnessComparer)
         {
-            var selections = algorithm.GetSelections();
+            var selections = algorithmFactory.GetSelections();
 
             //TODO: impement override by settings
 
@@ -174,9 +172,9 @@ namespace Pea.Engine
             return selectionProvider;
         }
 
-        private static IProvider<IReplacement> CreateReinsertions(IAlgorithmFactory algorithm, PeaSettings settings, ParameterSet parameterSet, IRandom random, IFitnessComparer fitnessComparer)
+        private static IProvider<IReplacement> CreateReinsertions(AlgorithmFactory algorithmFactory, PeaSettings settings, ParameterSet parameterSet, IRandom random, IFitnessComparer fitnessComparer)
         {
-            var reinsertions = algorithm.GetReinsertions();
+            var reinsertions = algorithmFactory.GetReinsertions();
 
             //TODO: impement override by settings
 

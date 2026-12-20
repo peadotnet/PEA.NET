@@ -10,6 +10,7 @@ namespace Pea.Engine
     public class NewEntitiesMergedToBestEventArgs : EventArgs, IEvolutionStateReportData
     {    
         public int Iteration { get; set; }
+        public long EvaluatedEntityCount { get; set; }
         public IList<EntityBase> BestEntities { get; set; }
         public IStatisticsArray FitnessStatistics { get; set; }
     }

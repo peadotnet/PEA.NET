@@ -85,6 +85,43 @@ namespace Pea.Tests.EngineTests
             set.Should().Throw<ArgumentNullException>();
         }
 
+        [Fact]
+        public void GivenTwoBatches_WhenTheAlgorithmEvaluates_ThenTheEngineCountsEveryEntity()
+        {
+            var algorithm = new CapturingAlgorithm();
+            var engine = EngineWith(algorithm);
+            engine.SetEvaluationCallback(entities => entities);
+
+            algorithm.Callback(ListOf(new PlainEntity(), new PlainEntity(), new PlainEntity()));
+            algorithm.Callback(ListOf(new PlainEntity(), new PlainEntity()));
+
+            engine.EvaluatedEntityCount.Should().Be(5);
+        }
+
+        [Fact]
+        public void GivenLethalEntity_WhenTheAlgorithmEvaluates_ThenItIsCountedToo()
+        {
+            var algorithm = new CapturingAlgorithm();
+            var engine = EngineWith(algorithm);
+            engine.SetEvaluationCallback(entities => entities);
+
+            algorithm.Callback(ListOf(new PlainEntity(), LethalEntity()));
+
+            engine.EvaluatedEntityCount.Should().Be(2);
+        }
+
+        [Fact]
+        public void GivenEvaluatorReturningAShorterList_WhenTheAlgorithmEvaluates_ThenTheBatchSentIsCounted()
+        {
+            var algorithm = new CapturingAlgorithm();
+            var engine = EngineWith(algorithm);
+            engine.SetEvaluationCallback(entities => ListOf(new PlainEntity()));
+
+            algorithm.Callback(ListOf(new PlainEntity(), new PlainEntity(), new PlainEntity()));
+
+            engine.EvaluatedEntityCount.Should().Be(3);
+        }
+
         private static EvaluationDelegate CallbackGivenToTheAlgorithm(EvaluationDelegate evaluator)
         {
             var algorithm = new CapturingAlgorithm();
@@ -131,7 +168,6 @@ namespace Pea.Tests.EngineTests
             public EvaluationDelegate Callback { get; private set; } = null!;
 
             public IPopulation Population => throw new NotSupportedException();
-            public IStopCriteria StopCriteria { get; set; } = null!;
             public IProvider<IEntityCreator> EntityCreators => throw new NotSupportedException();
             public IProvider<ISelection> Selections { get; set; } = null!;
             public IEntityCrossover EntityCrossover { get; set; } = null!;

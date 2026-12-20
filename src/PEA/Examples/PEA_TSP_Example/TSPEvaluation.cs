@@ -10,10 +10,6 @@ namespace PEA_TSP_Example
     public class TSPEvaluation : EvaluationBase
     {
         public static readonly MultiKey Key = new MultiKey("TSP");
-
-        public object counterLock = new object();
-        public static int EntityCount = 0;
-
         List<SpatialPoint> TSPPoints;
 
         public TSPEvaluation(ParameterSet parameterSet) : base(parameterSet) { }
@@ -44,8 +40,6 @@ namespace PEA_TSP_Example
 
             fitness[0] = totalDistance;
             tspEntity.TotalDistance = totalDistance;
-
-            EntityCount++;
 
             return true;
         }

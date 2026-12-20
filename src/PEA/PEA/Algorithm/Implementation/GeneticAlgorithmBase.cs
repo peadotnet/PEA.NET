@@ -11,9 +11,7 @@ namespace Pea.Algorithm.Implementation
 {
     public abstract class GeneticAlgorithmBase : IGeneticAlgorithm
     {
-        public IPopulation Population { get; private set; }
-        public IStopCriteria StopCriteria { get; set; }
-
+        public IPopulation Population { get; protected set; }
         protected ParameterSet Parameters { get; } = new ParameterSet();
         public IProvider<IEntityCreator> EntityCreators { get; }
         public IProvider<ISelection> Selections { get; set; }
@@ -23,17 +21,24 @@ namespace Pea.Algorithm.Implementation
         public IProvider<IReplacement> Replacements { get; set; }
 
         private Action<IEntityList> _mergeToBests;
+        private readonly Func<StopDecision> _makeStopDecision;
 
+        protected GeneticAlgorithmBase(ParameterSet parameters, IProvider<IEntityCreator> entityCreators,
+            IPopulation population, Action<IEntityList> mergeToBests, Func<StopDecision> makeStopDecision)
+        {
+            Parameters = parameters;
+            EntityCreators = entityCreators;
+            Population = population;
+            _mergeToBests = mergeToBests;
+            _makeStopDecision = makeStopDecision;
+        }
 
         public virtual void InitPopulation(EntityList? entityList = null)
         {
-            var fitnessLength = FitnessComparer.FitnessLength;
-            var maxNumberOfEntities = Parameters.GetInt(ParameterNames.PopulationSize);
-            var minNumberOfEntities = Convert.ToInt32(Parameters.GetValue(ParameterNames.SelectionRate) * maxNumberOfEntities);
-
+            var maxNumberOfEntities = Population.MaxNumberOfEntities;
             if (entityList == null) entityList = new EntityList(maxNumberOfEntities);
 
-            Population = new Population.FlatPopulation(fitnessLength, minNumberOfEntities, maxNumberOfEntities);
+            Population.Clear();
 
             int timeOut = Parameters.GetInt(ParameterNames.PopulationInitTimeout);
             var cancellationSource = new CancellationTokenSource(timeOut);
@@ -70,24 +75,14 @@ namespace Pea.Algorithm.Implementation
             MergeToBests(Population);
         }
 
-
         public abstract StopDecision RunOnce();
 
         private EvaluationDelegate _evaluate;
-
-
-        protected GeneticAlgorithmBase(ParameterSet parameters, IProvider<IEntityCreator> entityCreators, Action<IEntityList> mergeToBests)
-        {
-            Parameters = parameters;
-            EntityCreators = entityCreators;
-            _mergeToBests = mergeToBests;
-        }
 
         public void SetEvaluationCallback(EvaluationDelegate evaluationCallback)
         {
             _evaluate = evaluationCallback;
         }
-
 
         protected EntityBase CreateEntity()
         {
@@ -106,6 +101,11 @@ namespace Pea.Algorithm.Implementation
         protected void MergeToBests(IEntityList entities)
         {
             if (_mergeToBests != null) _mergeToBests(entities);
+        }
+
+        protected StopDecision MakeStopDecision()
+        {
+            return _makeStopDecision();
         }
 
         protected IEntityList SelectParents(IEntityList entities, int count)

@@ -1,4 +1,5 @@
-﻿using Pea.Fitness;
+﻿using Pea.Archive;
+using Pea.Fitness;
 using Pea.Population;
 using System.Diagnostics;
 
@@ -15,7 +16,7 @@ namespace Pea.StopCriteria.Implementation
             Counter = counter;
         }
 
-        public StopDecision MakeDecision(IPopulation population, IFitnessComparer fitnessComparer)
+        public StopDecision MakeDecision(IPopulation population, IArchive archive, IFitnessComparer fitnessComparer)
         {
             Counter--;
             if (Counter < 1) return new StopDecision(true, "Countdown is finished.");

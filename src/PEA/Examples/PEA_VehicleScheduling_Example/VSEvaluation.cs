@@ -13,8 +13,6 @@ namespace PEA_VehicleScheduling_Example
     {
         public static readonly MultiKey Key = new MultiKey("VehicleScheduling");
 
-        public static int EntityCount = 0;
-
         public VSInitData InitData { get; private set; }
 
         public INeighborhoodConflictDetector ConflictDetector { get; private set; }
@@ -33,8 +31,6 @@ namespace PEA_VehicleScheduling_Example
 
         protected override bool TryEvaluate(EntityBase entity, Span<double> fitness)
         {
-            EntityCount++;
-
             var vsEntity = (VehicleSchedulingEntity)entity;
             var chromosome = vsEntity.Chromosomes[Key[0]] as SortedSubsetChromosome;
 

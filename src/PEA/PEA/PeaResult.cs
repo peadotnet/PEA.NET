@@ -7,11 +7,13 @@ namespace Pea
     {
         public IList<string> StopReasons { get; }
         public IList<EntityBase> BestSolutions { get; }
+        public long EvaluatedEntityCount { get; }
 
-        public PeaResult(IList<string> stopReasons, IList<EntityBase> bestSolutions)
+        public PeaResult(IList<string> stopReasons, IList<EntityBase> bestSolutions, long evaluatedEntityCount)
         {
             StopReasons = stopReasons;
             BestSolutions = bestSolutions;
+            EvaluatedEntityCount = evaluatedEntityCount;
         }
     }
 }

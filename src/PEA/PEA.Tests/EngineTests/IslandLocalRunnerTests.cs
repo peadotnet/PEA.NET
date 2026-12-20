@@ -33,6 +33,16 @@ namespace Pea.Tests.EngineTests
             result.BestSolutions.Select(entity => entity.FitnessValues.Length).Should().NotBeEmpty().And.OnlyContain(length => length == 2);
         }
 
+        [Fact]
+        public async Task GivenFinishedRun_WhenReadingTheResult_ThenItHoldsTheLastReportedBests()
+        {
+            var runner = new IslandLocalRunner();
+
+            var result = await runner.Run(SettingsEvaluatedBy<TestEvaluation>(), new TestInitData());
+
+            result.BestSolutions.Should().NotBeEmpty().And.Equal(runner.GetCurrentState().BestEntities);
+        }
+
         private static PeaSettings SettingsEvaluatedBy<TEvaluation>() where TEvaluation : EvaluationBase
         {
             var builder = new PeaSettingsBuilder();

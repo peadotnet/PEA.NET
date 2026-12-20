@@ -1,5 +1,5 @@
 using FluentAssertions;
-using Pea.Entity;
+using Pea.Archive.Implementation;
 using Pea.Fitness;
 using Pea.Fitness.Implementation;
 using Pea.StopCriteria.Implementation;
@@ -12,12 +12,12 @@ namespace Pea.Tests
     {
         private static bool MustStop(double limit, double bestFitness, Goal goal = Goal.Maximize)
         {
-            var population = TestPopulations.Of();
-            population.Bests = new List<EntityBase> { TestEntities.WithFitness(bestFitness) };
-            var criteria = new FitnessLimitExceededStopCriteria(limit);
             var comparer = new FitnessComparer(new Objective(0, goal));
+            var archive = new UnboundedArchive(comparer);
+            archive.TryMerge(TestEntities.WithFitness(bestFitness));
+            var criteria = new FitnessLimitExceededStopCriteria(limit);
 
-            return criteria.MakeDecision(population, comparer).MustStop;
+            return criteria.MakeDecision(TestPopulations.Of(), archive, comparer).MustStop;
         }
 
         [Fact]

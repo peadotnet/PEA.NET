@@ -3,9 +3,9 @@ using Pea.Algorithm;
 using Pea.Algorithm.Implementation;
 using Pea.Entity;
 using Pea.Evaluation;
-using Pea.Fitness;
-using Pea.Fitness.Implementation;
+using Pea.Population;
 using Pea.Rnd;
+using Pea.StopCriteria;
 using Pea.Tests.TestInfrastructure;
 using Xunit;
 
@@ -13,6 +13,8 @@ namespace Pea.Tests.AlgorithmTests
 {
     public class InitPopulationTests
     {
+        private const int PopulationSizeParameter = 3;
+
         [Fact]
         public void GivenEvaluationDroppingEntities_WhenInitializing_ThenOnlyTheReturnedEntitiesEnterThePopulation()
         {
@@ -47,13 +49,41 @@ namespace Pea.Tests.AlgorithmTests
         }
 
         [Fact]
-        public void GivenComparerReadingThreeValues_WhenInitializing_ThenThePopulationStatisticsTrackThreeValues()
+        public void GivenInjectedPopulation_WhenInitializing_ThenTheAlgorithmFillsIt()
         {
-            var algorithm = AlgorithmComparingBy(new FitnessComparer(new Objective(2)), new[] { 1.0, 2.0, 3.0 }, entities => entities);
+            var population = new FlatPopulation(1, 0, PopulationSizeParameter);
+            var algorithm = AlgorithmOn(population, entities => entities);
 
             algorithm.InitPopulation();
 
-            algorithm.Population.FitnessStatistics.Length.Should().Be(3);
+            population.Count.Should().Be(PopulationSizeParameter);
+        }
+
+        [Fact]
+        public void GivenPopulationSmallerThanThePopulationSizeParameter_WhenInitializing_ThenThePopulationsMaximumDecides()
+        {
+            var population = new FlatPopulation(1, 0, PopulationSizeParameter - 1);
+            var algorithm = AlgorithmOn(population, entities => entities);
+
+            algorithm.InitPopulation();
+
+            population.Count.Should().Be(PopulationSizeParameter - 1);
+        }
+
+        [Fact]
+        public void GivenInitializedAlgorithm_WhenInitializingAgain_ThenThePopulationHoldsOnlyTheNewEntities()
+        {
+            IEntityList lastEvaluated = new EntityList(0);
+            var algorithm = AlgorithmEvaluatedBy(entities =>
+            {
+                lastEvaluated = entities;
+                return entities;
+            });
+            algorithm.InitPopulation();
+
+            algorithm.InitPopulation();
+
+            algorithm.Population.Members().Should().Equal(lastEvaluated.Members());
         }
 
         private static IEntityList KeepFirst(IEntityList entities, EntityList kept)
@@ -63,32 +93,23 @@ namespace Pea.Tests.AlgorithmTests
         }
 
         private static SimpleSteadyStateGeneticAlgorithm AlgorithmEvaluatedBy(EvaluationDelegate evaluate, Action<IEntityList>? mergeToBests = null) =>
-            AlgorithmComparingBy(new FitnessComparer(new Objective(0)), new[] { 1.0 }, evaluate, mergeToBests);
+            AlgorithmOn(new FlatPopulation(1, 0, PopulationSizeParameter), evaluate, mergeToBests);
 
-        private static SimpleSteadyStateGeneticAlgorithm AlgorithmComparingBy(IFitnessComparer comparer, double[] fitness, EvaluationDelegate evaluate, Action<IEntityList>? mergeToBests = null)
+        private static SimpleSteadyStateGeneticAlgorithm AlgorithmOn(IPopulation population, EvaluationDelegate evaluate, Action<IEntityList>? mergeToBests = null)
         {
             var parameters = new ParameterSet();
-            parameters.SetValue(ParameterNames.PopulationSize, 3, ParameterSource.UserSetting);
-            parameters.SetValue(ParameterNames.SelectionRate, 1, ParameterSource.UserSetting);
-            parameters.SetValue(ParameterNames.PopulationInitTimeout, 1000, ParameterSource.UserSetting);
+            parameters.SetValue(Algorithm.ParameterNames.PopulationSize, PopulationSizeParameter, ParameterSource.UserSetting);
+            parameters.SetValue(Algorithm.ParameterNames.PopulationInitTimeout, 1000, ParameterSource.UserSetting);
 
-            var creators = new SimpleProvider<IEntityCreator>().Add(new EvaluatedEntityCreator(fitness), 1.0);
-            var algorithm = new SimpleSteadyStateGeneticAlgorithm(parameters, creators, mergeToBests ?? (_ => { }));
-            algorithm.FitnessComparer = comparer;
+            var creators = new SimpleProvider<IEntityCreator>().Add(new EvaluatedEntityCreator(), 1.0);
+            var algorithm = new SimpleSteadyStateGeneticAlgorithm(parameters, creators, population, mergeToBests ?? (_ => { }), () => new StopDecision(false));
             algorithm.SetEvaluationCallback(evaluate);
             return algorithm;
         }
 
         private sealed class EvaluatedEntityCreator : IEntityCreator
         {
-            private readonly double[] _fitness;
-
-            public EvaluatedEntityCreator(double[] fitness)
-            {
-                _fitness = fitness;
-            }
-
-            public EntityBase CreateEntity() => TestEntities.WithFitness(_fitness);
+            public EntityBase CreateEntity() => TestEntities.WithFitness(1.0);
 
             public void Init(IEvaluationInitData initData)
             {

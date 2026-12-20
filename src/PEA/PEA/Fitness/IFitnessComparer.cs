@@ -1,6 +1,5 @@
 ﻿using Pea.Entity;
 using System;
-using System.Collections.Generic;
 
 namespace Pea.Fitness
 {
@@ -22,6 +21,6 @@ namespace Pea.Fitness
 
         int FitnessLength { get; }
 
-        bool MergeToBests(IList<EntityBase> bests, EntityBase entity);
+        bool AreEquivalent(ReadOnlySpan<double> x, ReadOnlySpan<double> y);
     }
 }

@@ -1,4 +1,5 @@
-﻿using Pea.Fitness;
+﻿using Pea.Archive;
+using Pea.Fitness;
 using Pea.Population;
 using System.Diagnostics;
 
@@ -18,10 +19,10 @@ namespace Pea.StopCriteria.Implementation
             Criteria2 = criteria2;
         }
 
-        public StopDecision MakeDecision(IPopulation population, IFitnessComparer fitnessComparer)
+        public StopDecision MakeDecision(IPopulation population, IArchive archive, IFitnessComparer fitnessComparer)
         {
-            var decision1 = Criteria1.MakeDecision(population, fitnessComparer);
-            var decision2 = Criteria2.MakeDecision(population, fitnessComparer);
+            var decision1 = Criteria1.MakeDecision(population, archive, fitnessComparer);
+            var decision2 = Criteria2.MakeDecision(population, archive, fitnessComparer);
 
             var decision = new StopDecision(decision1.MustStop || decision2.MustStop);
             decision.Reasons.AddRange(decision1.Reasons);

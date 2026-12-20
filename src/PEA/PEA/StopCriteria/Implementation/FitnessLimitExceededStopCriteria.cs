@@ -1,4 +1,5 @@
-﻿using Pea.Fitness;
+﻿using Pea.Archive;
+using Pea.Fitness;
 using Pea.Population;
 using System;
 using System.Diagnostics;
@@ -21,10 +22,11 @@ namespace Pea.StopCriteria.Implementation
             _fitnessLimit = fitnessLimit;
         }
 
-        public StopDecision MakeDecision(IPopulation population, IFitnessComparer fitnessComparer)
+        public StopDecision MakeDecision(IPopulation population, IArchive archive, IFitnessComparer fitnessComparer)
         {
-            foreach (var bestEntity in population.Bests)
+            for (int i = 0; i < archive.Count; i++)
             {
+                var bestEntity = archive[i];
                 var exceed = fitnessComparer.Compare(FitnessLimit, bestEntity.FitnessValues);
 
                 if (exceed == 1)

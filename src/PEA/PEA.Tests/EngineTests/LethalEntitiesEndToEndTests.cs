@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Pea.Archive;
 using Pea.Chromosome.Implementation.Permutation;
 using Pea.Configuration;
 using Pea.Configuration.Implementation;
@@ -137,9 +138,9 @@ namespace Pea.Tests.EngineTests
 
         private sealed class RestartAtSecondIteration : IRestartStrategy
         {
-            public bool ShouldRestart(int iteration, IPopulation population) => iteration == 2;
+            public bool ShouldRestart(int iteration, IPopulation population, IArchive archive) => iteration == 2;
 
-            public EntityList GetRemainingEntities(IPopulation population) => new EntityList(population.Members());
+            public EntityList GetRemainingEntities(IPopulation population, IArchive archive) => new EntityList(population.Members());
         }
     }
 }

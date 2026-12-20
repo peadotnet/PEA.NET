@@ -1,4 +1,5 @@
 ﻿using Pea.Entity;
+using Pea.Population;
 using Pea.Rnd;
 using Pea.StopCriteria;
 using System;
@@ -7,7 +8,8 @@ namespace Pea.Algorithm.Implementation
 {
     public class SimpleSteadyStateGeneticAlgorithm : GeneticAlgorithmBase
     {
-        public SimpleSteadyStateGeneticAlgorithm(ParameterSet parameters, IProvider<IEntityCreator> entityCreators, Action<IEntityList> mergeToBests) : base(parameters, entityCreators, mergeToBests)
+        public SimpleSteadyStateGeneticAlgorithm(ParameterSet parameters, IProvider<IEntityCreator> entityCreators, IPopulation population, Action<IEntityList> mergeToBests, Func<StopDecision> makeStopDecision) 
+            : base(parameters, entityCreators, population, mergeToBests, makeStopDecision)
         {
         }
 
@@ -19,7 +21,7 @@ namespace Pea.Algorithm.Implementation
             var evaluated = Evaluate(mutated);
             var inserted = Reinsert(Population, evaluated, parents, Population);
             MergeToBests(inserted);
-            return StopCriteria.MakeDecision(Population, FitnessComparer);
+            return MakeStopDecision();
         }
     }
 }

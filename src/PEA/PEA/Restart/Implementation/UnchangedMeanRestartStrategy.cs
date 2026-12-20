@@ -1,4 +1,5 @@
-﻿using Pea.Entity;
+﻿using Pea.Archive;
+using Pea.Entity;
 using Pea.Population;
 using Pea.Util.Statistics;
 using System;
@@ -18,18 +19,19 @@ namespace Pea.Restart.Implementation
 
         public UnchangedMeanRestartStrategy()
         {
-            
         }
 
-
-        public EntityList GetRemainingEntities(IPopulation population)
+        public EntityList GetRemainingEntities(IPopulation population, IArchive archive)
         {
             var entities = new EntityList(population.MaxNumberOfEntities);
-            entities.AddRange(population.Bests);
+            for (int i = 0; i < archive.Count; i++)
+            {
+                entities.Add(archive[i]);
+            }
             return entities;
         }
 
-        public bool ShouldRestart(int iteration, IPopulation population)
+        public bool ShouldRestart(int iteration, IPopulation population, IArchive archive)
         {
             if (MaxNumberOfRestarts < 0)
             {

@@ -7,13 +7,11 @@ namespace Pea.Population
 {
 	public class FlatPopulation : IPopulation
     {
-        public IList<EntityBase> Bests { get; set; } = new List<EntityBase>();
         public int MaxNumberOfEntities { get; set; }
         public int MinNumberOfEntities { get; set; }
 		private IList<EntityBase> Entities { get; set; }
         public int Count => Entities.Count;
         public IStatisticsArray FitnessStatistics { get; }
-
 
         public EntityBase this[int index]
 		{
@@ -25,7 +23,7 @@ namespace Pea.Population
 
         public IPopulation CloneEmpty()
         {
-            return new FlatPopulation(MinNumberOfEntities, MaxNumberOfEntities, FitnessStatistics.Length);
+            return new FlatPopulation(FitnessStatistics.Length, MinNumberOfEntities, MaxNumberOfEntities);
         }
 
         public FlatPopulation(int fitnessLength, int minNumberOfEntities, int maxNumberOfEntities)
@@ -70,6 +68,15 @@ namespace Pea.Population
             Entities[index] = lastEntity;
             FitnessStatistics.Remove(entity.FitnessValues);
             Entities.RemoveAt(lastIndex);
+        }
+
+        public void Clear()
+        {
+            Entities.Clear();
+            for (int i = 0; i < FitnessStatistics.Length; i++)
+            {
+                FitnessStatistics[i] = new RunningVariance();
+            }
         }
 
         public void Replace(EntityBase entity)
