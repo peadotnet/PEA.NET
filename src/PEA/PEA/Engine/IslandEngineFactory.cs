@@ -65,7 +65,7 @@ namespace Pea.Engine
 
             foreach (var subProblem in settings.SubProblemList)
             {
-                var parameterSet = new ParameterSet(subProblem.ParameterSet, ParameterSource.SubproblemDefault);
+                var parameterSet = new ParameterSet(subProblem.ParameterSet, ParameterSource.UserSetting);
                 var factoryInstance = (IChromosomeFactory)Activator.CreateInstance(subProblem.Encoding.ChromosomeType, random,
                     parameterSet, conflictDetectors[subProblem.Encoding.Key]);
 

@@ -15,6 +15,8 @@ namespace Pea.Chromosome
         {
             var size = parameterSet.GetInt(ParameterNames.ProblemSize);
 
+            parameterSet.SetValueRange(GetParameters(), ParameterSource.ChromosomeOperationDefault);
+
             _creators = new List<IChromosomeCreator>()
             {
                 new PermutationRandomCreator(size, random, conflictDetectors)
