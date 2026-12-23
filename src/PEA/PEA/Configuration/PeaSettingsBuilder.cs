@@ -166,7 +166,7 @@ namespace Pea.Configuration
             return this;
         }
 
-        public PeaSettingsBuilder WithEntityType<NE>() where NE : EntityBase
+        public PeaSettingsBuilder WithEntityType<NE>() where NE : EntityBase, new()
         {
             Settings.EntityType = typeof(NE);
             return this;

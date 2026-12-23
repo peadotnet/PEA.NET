@@ -22,7 +22,7 @@ namespace Pea.Configuration
             return this;
         }
 
-        public SubProblemBuilder AddConflictDetector<CDT>() where CDT: IConflictDetector
+        public SubProblemBuilder AddConflictDetector<CDT>() where CDT: IConflictDetector, new()
         {
             SubProblem.ConflictDetectors.Add(typeof(CDT));
             return this;

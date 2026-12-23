@@ -2,6 +2,7 @@
 using Pea.Chromosome;
 using Pea.Configuration;
 using Pea.Configuration.Scenarios;
+using Pea.Tests.ChromosomeTests.SortedSubsetTests;
 using Xunit;
 
 namespace Pea.Tests.Configuration
@@ -13,7 +14,7 @@ namespace Pea.Tests.Configuration
         {
             var settings = new PeaSettingsBuilder();
             settings.AddSubProblem("Berlin52", new TravelingSalesman(52))
-                .AddConflictDetector<AllRightConflictDetector>();
+                .AddConflictDetector<DifferentParityConflictDetector>();
             settings.StopWhen(s => s.TimeoutElapsed(10000));
         }
 
@@ -22,7 +23,7 @@ namespace Pea.Tests.Configuration
         {
             var settings = new PeaSettingsBuilder();
             settings.AddSubProblem("Scheduling", new VehicleScheduling(2200))
-                .AddConflictDetector<AllRightConflictDetector>();
+                .AddConflictDetector<DifferentParityConflictDetector>();
         }
 
         [Fact]
