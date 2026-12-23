@@ -1,8 +1,7 @@
-﻿using System.Collections.Generic;
-using Pea.Chromosome.Implementation.Permutation;
+﻿using Pea.Chromosome.Implementation.Permutation;
 using Pea.Configuration.Implementation;
-using Pea.Engine;
 using Pea.Rnd;
+using System.Collections.Generic;
 
 namespace Pea.Chromosome
 {
@@ -14,7 +13,7 @@ namespace Pea.Chromosome
 
         public Permutation(IRandom random, IParameterSet parameterSet, IList<IConflictDetector> conflictDetectors)
         {
-            var size = parameterSet.GetInt("ProblemSize");
+            var size = parameterSet.GetInt(ParameterNames.ProblemSize);
 
             _creators = new List<IChromosomeCreator>()
             {
@@ -81,12 +80,6 @@ namespace Pea.Chromosome
         public IList<IMutation> GetMutations()
         {
             return _mutations;
-        }
-
-        public IEngine Apply(IEngine engine)
-        {
-            engine.Parameters.SetValueRange(GetParameters(), ParameterSource.ChromosomeOperationDefault);
-            return engine;
         }
     }
 }

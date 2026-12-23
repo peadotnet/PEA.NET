@@ -1,6 +1,5 @@
 ﻿using Pea.Chromosome.Implementation.BitVector;
 using Pea.Configuration.Implementation;
-using Pea.Engine;
 using Pea.Rnd;
 using System.Collections.Generic;
 
@@ -54,12 +53,6 @@ namespace Pea.Chromosome
 		{
 			_mutations.AddRange(mutations);
 			return this;
-		}
-
-		public IEngine Apply(IEngine engine)
-		{
-			engine.Parameters.SetValueRange(GetParameters(), ParameterSource.ChromosomeOperationDefault);
-			return engine;
 		}
 
 		public IList<IChromosomeCreator> GetCreators()

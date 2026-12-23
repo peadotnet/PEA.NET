@@ -1,13 +1,12 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using Pea.Chromosome.Implementation.SortedSubset;
+﻿using Pea.Chromosome.Implementation.SortedSubset;
 using Pea.Configuration.Implementation;
-using Pea.Engine;
 using Pea.Rnd;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Pea.Chromosome
 {
-    public class SortedSubset : ChromosomeFactory, IChromosomeFactory<SortedSubsetChromosome>
+    public class SortedSubset : IChromosomeFactory<SortedSubsetChromosome>
     {
         private IList<INeighborhoodConflictDetector> ConflictDetectors { get; }
 
@@ -17,7 +16,7 @@ namespace Pea.Chromosome
 
         public SortedSubset(IRandom random, IParameterSet parameterSet, IList<IConflictDetector> conflictDetectors)
         {
-            var size = parameterSet.GetInt("ProblemSize");
+            var size = parameterSet.GetInt(ParameterNames.ProblemSize);
 
             parameterSet.SetValueRange(GetParameters(), ParameterSource.ChromosomeOperationDefault);
 
@@ -86,12 +85,6 @@ namespace Pea.Chromosome
         public IList<IMutation> GetMutations()
         {
             return _mutations;
-        }
-
-        public override IEngine Apply(IEngine engine)
-        {
-            engine.Parameters.SetValueRange(GetParameters(), ParameterSource.ChromosomeOperationDefault);
-            return engine;
         }
     }
 }

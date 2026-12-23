@@ -15,12 +15,6 @@ namespace Pea.Engine
 {
     public static class IslandEngineFactory
     {
-        public static IEngine Create(string islandName, PeaSettings settings, int seed)
-        {
-            var islandKey = new MultiKey(islandName);
-            return Create(islandKey, settings, seed);
-        }
-
         public static IEngine Create(MultiKey islandKey, PeaSettings settings, int seed)
 		{
             var parameterSet = CreateParameters(settings);
@@ -39,7 +33,7 @@ namespace Pea.Engine
 
             var conflictDetectors = CreateConflictDetectors(settings.SubProblemList);
 
-			var chromosomeFactories = CreateChromosomeFactories(engine, settings, conflictDetectors, random);
+			var chromosomeFactories = CreateChromosomeFactories(parameterSet, settings, conflictDetectors, random);
 			var defaultCreator = new EntityCreator(settings.EntityType, chromosomeFactories, random);
 
 			IMigrationStrategy migrationStrategy = CreateMigrationStrategy(engine, random, fitnessComparer, parameterSet, settings);
@@ -65,17 +59,18 @@ namespace Pea.Engine
             return engine;
 		}
 
-		private static IDictionary<string, IChromosomeFactory> CreateChromosomeFactories(IEngine engine, PeaSettings settings, IDictionary<string, IList<IConflictDetector>> conflictDetectors, IRandom random)
+        private static IDictionary<string, IChromosomeFactory> CreateChromosomeFactories(ParameterSet engineParameters, PeaSettings settings, IDictionary<string, IList<IConflictDetector>> conflictDetectors, IRandom random)
         {
             var factories = new Dictionary<string, IChromosomeFactory>();
 
             foreach (var subProblem in settings.SubProblemList)
             {
                 var parameterSet = new ParameterSet(subProblem.ParameterSet, ParameterSource.SubproblemDefault);
-                var factoryInstance = Activator.CreateInstance(subProblem.Encoding.ChromosomeType, random,
-                    parameterSet, conflictDetectors[subProblem.Encoding.Key]) as IChromosomeFactory;
+                var factoryInstance = (IChromosomeFactory)Activator.CreateInstance(subProblem.Encoding.ChromosomeType, random,
+                    parameterSet, conflictDetectors[subProblem.Encoding.Key]);
 
-                factoryInstance.Apply(engine);
+                var chromosomeParameters = factoryInstance.GetParameters();
+                engineParameters.SetValueRange(chromosomeParameters, ParameterSource.ChromosomeOperationDefault);
 
                 factories.Add(subProblem.Encoding.Key, factoryInstance);
             }

@@ -1,4 +1,5 @@
-﻿using Pea.Chromosome;
+﻿using FluentAssertions;
+using Pea.Chromosome;
 using Pea.Configuration;
 using Pea.Configuration.Scenarios;
 using Xunit;
@@ -24,6 +25,27 @@ namespace Pea.Tests.Configuration
                 .AddConflictDetector<AllRightConflictDetector>();
         }
 
+        [Fact]
+        public void GivenTravelingSalesman_WhenApply_ThenTheProblemSizeIsTheNumberOfCities()
+        {
+            var builder = new TravelingSalesman(52).Apply("tour", new SubProblemBuilder());
 
+            var parameters = ParametersOf(builder);
+
+            parameters.GetInt(ParameterNames.ProblemSize).Should().Be(52);
+        }
+
+        [Fact]
+        public void GivenVehicleScheduling_WhenApply_ThenTheProblemSizeIsTheNumberOfTrips()
+        {
+            var builder = new VehicleScheduling(2200).Apply("schedule", new SubProblemBuilder());
+
+            var parameters = ParametersOf(builder);
+
+            parameters.GetInt(ParameterNames.ProblemSize).Should().Be(2200);
+        }
+
+        private static ParameterSet ParametersOf(SubProblemBuilder builder) =>
+            new ParameterSet(builder.Build().ParameterSet, ParameterSource.UserSetting);
     }
 }

@@ -35,7 +35,7 @@ namespace Pea.Tests.ChromosomeTests.SortedSubsetTests
         private static ParameterSet ParameterSet()
         {
             var parameterSet = new ParameterSet();
-            parameterSet.SetValue("ProblemSize", 20, ParameterSource.UserSetting);
+            parameterSet.SetValue(ParameterNames.ProblemSize, 20, ParameterSource.UserSetting);
             return parameterSet;
         }
     }
