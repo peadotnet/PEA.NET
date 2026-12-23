@@ -14,7 +14,7 @@ namespace Pea.Configuration
             SubProblem = new SubProblem();
         }
 
-        public EncodingBuilder WithEncoding<CT>(string key) => new EncodingBuilder(SubProblem, key, typeof(CT));
+        public EncodingBuilder WithEncoding<CT>(string key) where CT : IChromosomeFactory => new EncodingBuilder(SubProblem, key, typeof(CT));
 
         public SubProblemBuilder WithDecoder<DT>() where DT: EvaluationBase
         {
@@ -22,7 +22,7 @@ namespace Pea.Configuration
             return this;
         }
 
-        public SubProblemBuilder AddConflictDetector<CDT>() where CDT: IConflictDetector
+        public SubProblemBuilder AddConflictDetector<CDT>() where CDT: IConflictDetector, new()
         {
             SubProblem.ConflictDetectors.Add(typeof(CDT));
             return this;

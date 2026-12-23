@@ -148,7 +148,6 @@ namespace Pea.Tests.AlgorithmTests
         {
             var algorithm = new GenerationalGeneticAlgorithm(new ParameterSet(), new SimpleProvider<IEntityCreator>(), population,
                 mergeToBests ?? (_ => { }), makeStopDecision ?? (() => new StopDecision(false)));
-            algorithm.FitnessComparer = TestComparers.AllMaximized(1);
             algorithm.Selections = new SimpleProvider<ISelection>().Add(selection ?? new RecordingSelection(), 1.0);
             algorithm.EntityCrossover = crossover ?? new RecordingCrossover();
             algorithm.EntityMutation = new NoMutation();

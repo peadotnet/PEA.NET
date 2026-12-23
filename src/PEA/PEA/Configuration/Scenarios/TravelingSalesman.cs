@@ -19,7 +19,7 @@
                 .SetParameter(Population.ParameterNames.TournamentSize, 2)
                 .SetParameter(Engine.ParameterNames.IslandsCount, 1)
                 //.SetParameter(Core.Island.ParameterNames.IslandsCount, Math.Floor(Math.Sqrt(Size)))
-                .SetParameter("ProblemSize", Size);
+                .SetParameter(Chromosome.ParameterNames.ProblemSize, Size);
         }
     }
 }

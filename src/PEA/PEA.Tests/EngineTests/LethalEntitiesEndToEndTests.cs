@@ -31,7 +31,8 @@ namespace Pea.Tests.EngineTests
 
             await runner.Run(SettingsEvaluatedBy<OddFirstGeneIsLethalEvaluation>(), new TestInitData());
 
-            runner.Engine.Algorithm.Population.Members().Should().NotBeEmpty().And.OnlyContain(entity => !entity.IsLethal);
+            var engine = (IslandEngine)runner.Engine;
+            engine.Algorithm.Population.Members().Should().NotBeEmpty().And.OnlyContain(entity => !entity.IsLethal);
         }
 
         [Fact]

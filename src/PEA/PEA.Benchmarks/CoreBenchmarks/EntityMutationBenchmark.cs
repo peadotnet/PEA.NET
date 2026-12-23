@@ -3,7 +3,6 @@ using Pea;
 using Pea.Chromosome;
 using Pea.Chromosome.Implementation.Permutation;
 using Pea.Configuration.Implementation;
-using Pea.Engine;
 using Pea.Entity;
 using Pea.Rnd;
 using System.Collections.Generic;
@@ -77,8 +76,6 @@ namespace PEA.Benchmarks.CoreBenchmarks
             public IList<IChromosomeCreator> GetCreators() => new List<IChromosomeCreator>();
 
             public IList<ICrossover> GetCrossovers() => new List<ICrossover>();
-
-            public IEngine Apply(IEngine engine) => engine;
         }
     }
 }

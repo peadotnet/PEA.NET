@@ -32,17 +32,6 @@ namespace Pea.Tests.AlgorithmTests
         }
 
         [Fact]
-        public void GivenFactoryComparer_WhenCreatingTheAlgorithm_ThenTheAlgorithmUsesThatComparer()
-        {
-            var comparer = TestComparers.AllMaximized(1);
-            var factory = new TestFactory(comparer, new ParameterSet());
-
-            var algorithm = CreateAlgorithm(factory);
-
-            algorithm.FitnessComparer.Should().BeSameAs(comparer);
-        }
-
-        [Fact]
         public void GivenOverriddenPopulationCreation_WhenCreatingTheAlgorithm_ThenTheAlgorithmWorksOnThatPopulation()
         {
             var population = TestPopulations.Of(TestEntities.WithFitness(1.0));

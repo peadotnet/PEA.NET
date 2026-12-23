@@ -1,10 +1,9 @@
-﻿using System.Collections.Generic;
-using Pea.Configuration.Implementation;
-using Pea.Engine;
+﻿using Pea.Configuration.Implementation;
+using System.Collections.Generic;
 
 namespace Pea.Chromosome
 {
-    public interface IChromosomeFactory : IEngineModifier
+    public interface IChromosomeFactory
     {
         IEnumerable<PeaSettingsNamedValue> GetParameters();
         IList<IChromosomeCreator> GetCreators();

@@ -1,6 +1,7 @@
-﻿using System;
+﻿using Pea.Algorithm;
 using Pea.Chromosome;
 using Pea.Configuration.Implementation;
+using System;
 
 namespace Pea.Configuration
 {
@@ -16,7 +17,7 @@ namespace Pea.Configuration
             };
         }
 
-        public AlgorithmBuilder WithAlgorithm<T>() => new AlgorithmBuilder(SubProblem, SubProblem.Encoding.Key, typeof(T));
+        public AlgorithmBuilder WithAlgorithm<T>() where T : AlgorithmFactory => new AlgorithmBuilder(SubProblem, SubProblem.Encoding.Key, typeof(T));
 
         public ActionListBuilder<IOperator, EncodingBuilder> Operators =>
             new ActionListBuilder<IOperator, EncodingBuilder>(SubProblem.Encoding.Operators, this);

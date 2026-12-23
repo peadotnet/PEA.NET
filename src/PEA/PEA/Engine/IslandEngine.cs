@@ -4,6 +4,7 @@ using Pea.Chromosome;
 using Pea.Configuration.Implementation;
 using Pea.Entity;
 using Pea.Evaluation;
+using Pea.Fitness;
 using Pea.Migration;
 using Pea.Population;
 using Pea.Restart;
@@ -16,15 +17,14 @@ using System.Diagnostics;
 
 namespace Pea.Engine
 {
-    public class IslandEngine : IEngine
+    internal class IslandEngine : IEngine
     {
-        public IAlgorithm Algorithm { get; set; }
-
+        internal IAlgorithm Algorithm { get; set; }
         public IRandom Random { get; }
-
         public PeaSettings Settings { get; }
         public ParameterSet Parameters { get; }
-
+        internal IFitnessComparer FitnessComparer { get; }
+        public int FitnessLength => FitnessComparer.FitnessLength;
         public IDictionary<string, IList<IConflictDetector>> ConflictDetectors { get; set; }
         public IReduction Reduction { get; set; }
         public EvaluationBase Evaluation { get; set; }
@@ -41,11 +41,12 @@ namespace Pea.Engine
 
         public event NewEntitiesMergedToBestDelegate NewEntityMergedToBest;
 
-        public IslandEngine(IRandom random, PeaSettings settings, ParameterSet parameters)
+        public IslandEngine(IRandom random, PeaSettings settings, ParameterSet parameters, IFitnessComparer fitnessComparer)
         {
             Random = random;
             Settings = settings;
             Parameters = parameters;
+            FitnessComparer = fitnessComparer;
         }
 
         public void Init(IEvaluationInitData initData)
@@ -99,7 +100,7 @@ namespace Pea.Engine
 
         internal StopDecision MakeStopDecision()
         {
-            return StopCriteria.MakeDecision(Algorithm.Population, Archive, Algorithm.FitnessComparer);
+            return StopCriteria.MakeDecision(Algorithm.Population, Archive, FitnessComparer);
         }
 
         public void Reduct()

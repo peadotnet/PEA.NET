@@ -1,5 +1,4 @@
 ﻿using Pea.Entity;
-using Pea.Fitness;
 using Pea.Population;
 using Pea.Rnd;
 using Pea.StopCriteria;
@@ -17,7 +16,6 @@ namespace Pea.Algorithm.Implementation
         public IProvider<ISelection> Selections { get; set; }
         public IEntityCrossover EntityCrossover { get; set; }
         public IEntityMutation EntityMutation { get; set; }
-        public IFitnessComparer FitnessComparer { get; set; }
         public IProvider<IReplacement> Replacements { get; set; }
 
         private Action<IEntityList> _mergeToBests;
