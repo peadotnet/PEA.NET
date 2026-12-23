@@ -172,13 +172,16 @@ namespace Pea.Tests.EngineTests
             engine.Archive.Should().Equal(member);
         }
 
-        private static IslandEngine EngineWith(StubAlgorithm algorithm) =>
-            new IslandEngine(null!, null!, new ParameterSet())
+        private static IslandEngine EngineWith(StubAlgorithm algorithm)
+        {
+            var comparer = TestComparers.AllMaximized(1);
+            return new IslandEngine(null!, null!, new ParameterSet(), comparer)
             {
                 Algorithm = algorithm,
-                Archive = new UnboundedArchive(algorithm.FitnessComparer),
+                Archive = new UnboundedArchive(comparer),
                 ConflictDetectors = new Dictionary<string, IList<IConflictDetector>>(),
             };
+        }
 
         private static List<NewEntitiesMergedToBestEventArgs> RecordedEvents(IslandEngine engine)
         {

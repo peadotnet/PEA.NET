@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Pea.Archive.Implementation;
 using Pea.Engine;
+using Pea.Fitness;
 using Pea.StopCriteria;
 using Pea.Tests.TestInfrastructure;
 using Xunit;
@@ -21,15 +22,15 @@ namespace Pea.Tests.EngineTests
         }
 
         [Fact]
-        public void GivenAlgorithm_WhenMakingStopDecision_ThenTheCriteriaCompareWithItsComparer()
+        public void GivenEngineComparer_WhenMakingStopDecision_ThenTheCriteriaCompareWithIt()
         {
-            var algorithm = new StubAlgorithm();
+            var comparer = TestComparers.AllMaximized(1);
             var criteria = new RecordingStopCriteria(new StopDecision(false));
-            var engine = EngineWith(algorithm, criteria);
+            var engine = EngineWith(new StubAlgorithm(), criteria, comparer);
 
             engine.MakeStopDecision();
 
-            criteria.SeenComparer.Should().BeSameAs(algorithm.FitnessComparer);
+            criteria.SeenComparer.Should().BeSameAs(comparer);
         }
 
         [Fact]
@@ -59,10 +60,13 @@ namespace Pea.Tests.EngineTests
         }
 
         private static IslandEngine EngineWith(StubAlgorithm algorithm, IStopCriteria criteria) =>
-            new IslandEngine(null!, null!, new ParameterSet())
+            EngineWith(algorithm, criteria, TestComparers.AllMaximized(1));
+
+        private static IslandEngine EngineWith(StubAlgorithm algorithm, IStopCriteria criteria, IFitnessComparer comparer) =>
+            new IslandEngine(null!, null!, new ParameterSet(), comparer)
             {
                 Algorithm = algorithm,
-                Archive = new UnboundedArchive(algorithm.FitnessComparer),
+                Archive = new UnboundedArchive(comparer),
                 StopCriteria = criteria,
             };
     }

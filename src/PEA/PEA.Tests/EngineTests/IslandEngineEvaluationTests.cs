@@ -3,7 +3,6 @@ using FluentAssertions;
 using Pea.Algorithm;
 using Pea.Engine;
 using Pea.Entity;
-using Pea.Fitness;
 using Pea.Population;
 using Pea.Rnd;
 using Pea.StopCriteria;
@@ -130,7 +129,7 @@ namespace Pea.Tests.EngineTests
         }
 
         private static IslandEngine EngineWith(IAlgorithm algorithm) =>
-            new IslandEngine(null!, null!, new ParameterSet()) { Algorithm = algorithm };
+            new IslandEngine(null!, null!, new ParameterSet(), TestComparers.AllMaximized(1)) { Algorithm = algorithm };
 
         [Fact]
         public void GivenALethalEntityInEveryBatch_WhenTheAlgorithmEvaluatesRepeatedly_ThenTheFilterAllocatesNothing()
@@ -172,7 +171,6 @@ namespace Pea.Tests.EngineTests
             public IProvider<ISelection> Selections { get; set; } = null!;
             public IEntityCrossover EntityCrossover { get; set; } = null!;
             public IEntityMutation EntityMutation { get; set; } = null!;
-            public IFitnessComparer FitnessComparer { get; set; } = null!;
             public IProvider<IReplacement> Replacements { get; set; } = null!;
 
             public void SetEvaluationCallback(EvaluationDelegate evaluationCallback) => Callback = evaluationCallback;

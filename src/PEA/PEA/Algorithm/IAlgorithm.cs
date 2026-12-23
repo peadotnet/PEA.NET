@@ -1,5 +1,4 @@
 ﻿using Pea.Entity;
-using Pea.Fitness;
 using Pea.Population;
 using Pea.Rnd;
 using Pea.StopCriteria;
@@ -15,7 +14,6 @@ namespace Pea.Algorithm
         IProvider<ISelection> Selections { get; set; }
         IEntityCrossover EntityCrossover { get; set; }
         IEntityMutation EntityMutation { get; set; }
-        IFitnessComparer FitnessComparer { get; set; }
         IProvider<IReplacement> Replacements { get; set; }
 
         void SetEvaluationCallback(EvaluationDelegate evaluationCallback);

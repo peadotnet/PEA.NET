@@ -15,13 +15,13 @@ namespace Pea.Engine
 {
     public static class IslandEngineFactory
     {
-        public static IslandEngine Create(string islandName, PeaSettings settings, int seed)
+        public static IEngine Create(string islandName, PeaSettings settings, int seed)
         {
             var islandKey = new MultiKey(islandName);
             return Create(islandKey, settings, seed);
         }
 
-        public static IslandEngine Create(MultiKey islandKey, PeaSettings settings, int seed)
+        public static IEngine Create(MultiKey islandKey, PeaSettings settings, int seed)
 		{
             var parameterSet = CreateParameters(settings);
 
@@ -31,7 +31,7 @@ namespace Pea.Engine
             var fitnessDescription = FitnessDescriptionResolver.Resolve(settings, islandKey);
             var fitnessComparer = new FitnessFactory().CreateComparer(fitnessDescription);
 
-			var engine = new IslandEngine(random, settings, parameterSet);
+			var engine = new IslandEngine(random, settings, parameterSet, fitnessComparer);
 
             var algorithmFactory = CreateAlgorithmFactory(settings, fitnessComparer, parameterSet);
             var algParameters = algorithmFactory.GetParameters();

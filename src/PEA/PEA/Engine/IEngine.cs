@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using Pea.Algorithm;
+﻿using Pea.Algorithm;
 using Pea.Entity;
 using Pea.Evaluation;
 using Pea.Migration;
@@ -19,11 +18,11 @@ namespace Pea.Engine
 
         event NewEntitiesMergedToBestDelegate NewEntityMergedToBest;
 
-        IAlgorithm Algorithm { get; set; }
         IRandom Random { get; }
         IReduction Reduction { get; set; }
         EvaluationBase Evaluation { get; set; }
         ParameterSet Parameters { get; }
+        int FitnessLength { get; }
 
         void Init(IEvaluationInitData initData);
         void SetEvaluationCallback(EvaluationDelegate evaluationCallback);

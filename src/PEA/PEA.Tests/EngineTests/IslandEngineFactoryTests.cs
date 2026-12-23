@@ -25,22 +25,22 @@ namespace Pea.Tests.EngineTests
         private const int Seed = 20251127;
 
         [Fact]
-        public void GivenGlobalFitnessDescription_WhenCreate_ThenTheAlgorithmComparesByIt()
+        public void GivenGlobalFitnessDescription_WhenCreate_ThenTheEngineComparesByIt()
         {
             var settings = Settings();
             settings.Fitness = new FitnessDescription(new[] { new ObjectiveDescription(0, Goal.Minimize, null) });
 
-            var engine = IslandEngineFactory.Create(SubProblemKey, settings, Seed);
+            var engine = CreateIslandEngine(settings);
 
-            engine.Algorithm.FitnessComparer.Compare(new[] { 1.0 }, new[] { 2.0 }).Should().Be(-1);
+            engine.FitnessComparer.Compare(new[] { 1.0 }, new[] { 2.0 }).Should().Be(-1);
         }
 
         [Fact]
-        public void GivenNoFitnessDescription_WhenCreate_ThenTheAlgorithmMaximizesOneValue()
+        public void GivenNoFitnessDescription_WhenCreate_ThenTheEngineMaximizesOneValue()
         {
-            var engine = IslandEngineFactory.Create(SubProblemKey, Settings(), Seed);
+            var engine = CreateIslandEngine(Settings());
 
-            var comparer = engine.Algorithm.FitnessComparer;
+            var comparer = engine.FitnessComparer;
             comparer.IsMultiObjective.Should().BeFalse();
             comparer.FitnessLength.Should().Be(1);
             comparer.Compare(new[] { 1.0 }, new[] { 2.0 }).Should().Be(1);
@@ -66,7 +66,7 @@ namespace Pea.Tests.EngineTests
             var lower = TestEntities.WithFitness(1.0);
             var settings = Settings();
             settings.Fitness = new FitnessDescription(new[] { new ObjectiveDescription(0, Goal.Minimize, null) });
-            var engine = IslandEngineFactory.Create(SubProblemKey, settings, Seed);
+            var engine = CreateIslandEngine(settings);
             engine.Archive.TryMerge(TestEntities.WithFitness(2.0));
 
             engine.Archive.TryMerge(lower);
@@ -79,7 +79,7 @@ namespace Pea.Tests.EngineTests
         {
             var settings = SettingsOf(new PopulationSizeScenario(7));
 
-            var engine = IslandEngineFactory.Create(SubProblemKey, settings, Seed);
+            var engine = CreateIslandEngine(settings);
 
             engine.Algorithm.Population.MaxNumberOfEntities.Should().Be(7);
         }
@@ -89,7 +89,7 @@ namespace Pea.Tests.EngineTests
         {
             var settings = SettingsOf(new PopulationSizeScenario(null));
 
-            var engine = IslandEngineFactory.Create(SubProblemKey, settings, Seed);
+            var engine = CreateIslandEngine(settings);
 
             engine.Algorithm.Population.MaxNumberOfEntities.Should().Be(100);
         }
@@ -99,7 +99,7 @@ namespace Pea.Tests.EngineTests
         {
             var settings = Settings();
 
-            var engine = IslandEngineFactory.Create(SubProblemKey, settings, Seed);
+            var engine = CreateIslandEngine(settings);
 
             engine.StopCriteria.Should().BeSameAs(settings.StopCriteria);
         }
@@ -153,6 +153,9 @@ namespace Pea.Tests.EngineTests
 
             public StopDecision MakeDecision(IPopulation population, IArchive archive, IFitnessComparer fitnessComparer) => _decision;
         }
+
+        private static IslandEngine CreateIslandEngine(PeaSettings settings) =>
+            (IslandEngine)IslandEngineFactory.Create(SubProblemKey, settings, Seed);
 
         private static PeaSettings Settings() => SettingsOf(new TravelingSalesman(10));
 

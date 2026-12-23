@@ -18,7 +18,6 @@ namespace Pea.Tests.TestInfrastructure
         public IProvider<ISelection> Selections { get; set; } = null!;
         public IEntityCrossover EntityCrossover { get; set; } = null!;
         public IEntityMutation EntityMutation { get; set; } = null!;
-        public IFitnessComparer FitnessComparer { get; set; } = TestComparers.AllMaximized(1);
         public IProvider<IReplacement> Replacements { get; set; } = null!;
 
         public Action OnInitPopulation { get; set; } = () => { };

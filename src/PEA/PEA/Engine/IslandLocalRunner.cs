@@ -30,7 +30,7 @@ namespace Pea.Engine
                 Key = new MultiKey(keys);
 
                 Engine = IslandEngineFactory.Create(Key, settings, settings.Seed);
-                FitnessLength = Engine.Algorithm.FitnessComparer.FitnessLength;
+                FitnessLength = Engine.FitnessLength;
 
                 AddCallbackEvents(Engine, settings.NewEntityMergedToBest);
                 if (launchTravelers != null) Engine.LaunchTravelers += launchTravelers;

@@ -38,7 +38,6 @@ namespace Pea.Algorithm
         {
             var population = CreatePopulation();
             var algorithm = CreateAlgorithmCore(entityCreators, population, mergeToBests, makeStopDecision);
-            algorithm.FitnessComparer = FitnessComparer;
             return algorithm;
         }
 
