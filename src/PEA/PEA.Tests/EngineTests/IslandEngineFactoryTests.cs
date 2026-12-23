@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Pea.Algorithm;
 using Pea.Archive;
+using Pea.Chromosome;
 using Pea.Configuration;
 using Pea.Configuration.Implementation;
 using Pea.Configuration.Scenarios;
@@ -59,6 +61,17 @@ namespace Pea.Tests.EngineTests
             Action create = () => IslandEngineFactory.Create(new MultiKey(SubProblemKey), settings, Seed);
 
             create.Should().NotThrow();
+        }
+
+        [Fact]
+        public void GivenEncodingTypeThatIsNoChromosomeFactory_WhenCreate_ThenTheErrorNamesBothTypes()
+        {
+            var settings = Settings();
+            settings.SubProblemList[0].Encoding.ChromosomeType = typeof(NoChromosomeFactory);
+
+            Action create = () => IslandEngineFactory.Create(new MultiKey(SubProblemKey), settings, Seed);
+
+            create.Should().Throw<InvalidCastException>().WithMessage($"*{nameof(NoChromosomeFactory)}*{nameof(IChromosomeFactory)}*");
         }
 
         [Fact]
@@ -223,6 +236,11 @@ namespace Pea.Tests.EngineTests
             builder.WithRandom<FastRandom>().WithSeed(Seed);
             builder.AddSubProblem(SubProblemKey, scenario);
             return builder.Build();
+        }
+
+        private sealed class NoChromosomeFactory
+        {
+            public NoChromosomeFactory(IRandom random, IParameterSet parameterSet, IList<IConflictDetector> conflictDetectors) { }
         }
 
         private sealed class BitVectorScenario : IScenario
