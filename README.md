@@ -1,4 +1,4 @@
-![PEA.NET logo](documentation/icons/PEANET_Logo.png)
+<img src="documentation/icons/pea-net-logo.svg" alt="PEA.NET logo" width="400">
 
-Parallel Evolutionary Algorithm framework based on Akka.NET
+Parallel Evolutionary Algorithm framework
 
