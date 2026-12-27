@@ -10,11 +10,7 @@ namespace Pea.Configuration
         public EncodingBuilder(SubProblem subProblem, string key, Type implementingType)
         {
             SubProblem = subProblem;
-            SubProblem.Encoding = new Encoding
-            {
-                Key = key,
-                ChromosomeType = implementingType
-            };
+            SubProblem.Encoding = new Encoding(key, implementingType);
         }
 
         public AlgorithmBuilder WithAlgorithm<T>() where T : AlgorithmFactory => new AlgorithmBuilder(SubProblem, SubProblem.Encoding.Key, typeof(T));

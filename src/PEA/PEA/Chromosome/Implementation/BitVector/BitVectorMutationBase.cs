@@ -6,7 +6,8 @@ namespace Pea.Chromosome.Implementation.BitVector
 {
 	public abstract class BitVectorMutationBase : BitVectorOperationBase, IMutation<BitVectorChromosome>
 	{
-		protected BitVectorMutationBase(IRandom random, IParameterSet parameterSet, IList<IConflictDetector> conflictDetectors = null) : base(random, parameterSet, conflictDetectors)
+		protected BitVectorMutationBase(IRandom random, IParameterSet parameterSet, IList<IConflictDetector>? conflictDetectors = null) 
+			: base(random, parameterSet, conflictDetectors)
 		{
 		}
 

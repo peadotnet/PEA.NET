@@ -11,7 +11,7 @@ namespace Pea.Chromosome.Implementation.StructVector
 
 		public IChromosome Mutate(IChromosome chromosome)
 		{
-			var genes = chromosome as StructChromosome<TS>;
+			var genes = (StructChromosome<TS>)chromosome;
 			var length = genes.Genes.Length;
 
 			var position1 = Random.GetInt(0, length);

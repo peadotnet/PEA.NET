@@ -5,7 +5,12 @@ namespace Pea.Configuration.Implementation
 {
     public class SubProblem
     {
-        public Encoding Encoding { get; set; }
+        private Encoding? _encoding;
+        public Encoding Encoding
+        {
+            get => _encoding ?? throw new InvalidOperationException("The Encoding is not set. Call WithEncoding.");
+            set => _encoding = value;
+        }
 
         public List<PeaSettingsNamedValue> ParameterSet { get; set; } = new List<PeaSettingsNamedValue>();
 
@@ -13,6 +18,6 @@ namespace Pea.Configuration.Implementation
 
         public List<Type> EntityCreators { get; set; } = new List<Type>();
 
-        public Type Decoder { get; set; }
+        public Type? Decoder { get; set; }
     }
 }

@@ -14,8 +14,8 @@ namespace Pea.Chromosome.Implementation.DoubleVector
         {
             var children = new List<IChromosome>();
 
-            var parent0 = cparent0 as DoubleVectorChromosome;
-            var parent1 = cparent1 as DoubleVectorChromosome;
+            var parent0 = (DoubleVectorChromosome)cparent0;
+            var parent1 = (DoubleVectorChromosome)cparent1;
             var length = parent0.Genes.Length;
 
             double[] child0 = new double[length];

@@ -28,7 +28,7 @@ namespace Pea.Tests.EngineTests
                 new ObjectiveDescription(1, Goal.Maximize, null),
             });
 
-            var result = await new IslandLocalRunner().Run(settings, new TestInitData());
+            var result = await LocalRun.Start(settings, new TestInitData());
 
             result.BestSolutions.Select(entity => entity.FitnessValues.Length).Should().NotBeEmpty().And.OnlyContain(length => length == 2);
         }

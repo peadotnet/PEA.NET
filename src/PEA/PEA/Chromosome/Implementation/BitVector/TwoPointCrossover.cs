@@ -6,7 +6,7 @@ namespace Pea.Chromosome.Implementation.BitVector
 {
 	public class TwoPointCrossover : BitVectorCrossoverBase, ICrossover<BitVectorChromosome>
 	{
-		public TwoPointCrossover(IRandom random, IParameterSet parameterSet, IList<IConflictDetector> conflictDetectors = null) 
+		public TwoPointCrossover(IRandom random, IParameterSet parameterSet, IList<IConflictDetector>? conflictDetectors = null) 
 			: base(random, parameterSet, conflictDetectors)
 		{
 		}
@@ -15,8 +15,8 @@ namespace Pea.Chromosome.Implementation.BitVector
 		{
 			var children = new List<IChromosome>();
 
-			var parent0 = iparent0 as BitVectorChromosome;
-			var parent1 = iparent1 as BitVectorChromosome;
+			var parent0 = (BitVectorChromosome)iparent0;
+			var parent1 = (BitVectorChromosome)iparent1;
 			var length = parent0.Genes.Length;
 
 			int blockSize = ParameterSet.GetInt(ParameterNames.BlockSize);

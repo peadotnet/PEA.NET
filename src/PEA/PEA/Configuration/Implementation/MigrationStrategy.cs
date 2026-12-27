@@ -6,9 +6,9 @@ namespace Pea.Configuration.Implementation
     {
         public Type StrategyType { get; set; }
 
-        public Type SelectionType { get; set; }
+        public Type? SelectionType { get; set; }
 
-        public Type ReinsertionType { get; set; }
+        public Type? ReinsertionType { get; set; }
 
         public MigrationStrategy(Type strategyType)
         {

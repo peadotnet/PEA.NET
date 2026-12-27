@@ -21,7 +21,7 @@ namespace Pea.Configuration
 
         private StopCriteriaDefinition _stopCriteria = new StopCriteriaBuilder().TimeoutElapsed(10_000);
 
-        protected MigrationStrategyBuilder MigrationStrategyBuilder;
+        protected MigrationStrategyBuilder? MigrationStrategyBuilder;
 
         public SubProblemBuilder AddSubProblem()
         {

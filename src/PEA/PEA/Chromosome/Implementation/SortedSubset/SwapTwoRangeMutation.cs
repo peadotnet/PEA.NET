@@ -10,7 +10,7 @@ namespace Pea.Chromosome.Implementation.SortedSubset
         {
         }
 
-        public override SortedSubsetChromosome Mutate(SortedSubsetChromosome chromosome)
+        public override SortedSubsetChromosome? Mutate(SortedSubsetChromosome chromosome)
         {
             if (chromosome == null) return null;
             if (chromosome.Sections.Length < 2) return null;

@@ -10,6 +10,8 @@ using Pea.Configuration.Implementation;
 using Pea.Engine;
 using Pea.Entity;
 using Pea.Rnd;
+using Pea.StopCriteria;
+using Pea.Tests.TestInfrastructure;
 using Xunit;
 
 namespace Pea.Tests.EngineTests
@@ -61,12 +63,12 @@ namespace Pea.Tests.EngineTests
         {
             var subProblem = new SubProblem
             {
-                Encoding = new Encoding { Key = SubProblemKey, ChromosomeType = chromosomeType }
+                Encoding = new Encoding(SubProblemKey, chromosomeType)
             };
             subProblem.ParameterSet.Add(new PeaSettingsNamedValue(Chromosome.ParameterNames.ProblemSize, 10));
             subProblem.ParameterSet.AddRange(userParameters);
 
-            var settings = new PeaSettings { Random = typeof(FastRandom) };
+            var settings = new PeaSettings { Random = typeof(FastRandom), StopCriteria = new RecordingStopCriteria(new StopDecision(true)) };
             settings.SubProblemList.Add(subProblem);
             return settings;
         }

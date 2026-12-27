@@ -6,11 +6,11 @@ namespace Pea.Chromosome.Implementation.Permutation
 {
     public class SwapTwoRangeMutation : PermutationMutationBase
     {
-        public SwapTwoRangeMutation(IRandom random, IParameterSet parameterSet, IList<IConflictDetector> conflictDetectors = null) : base(random, parameterSet, conflictDetectors)
+        public SwapTwoRangeMutation(IRandom random, IParameterSet parameterSet, IList<IConflictDetector>? conflictDetectors = null) : base(random, parameterSet, conflictDetectors)
         {
         }
 
-        public override PermutationChromosome Mutate(PermutationChromosome chromosome)
+        public override PermutationChromosome? Mutate(PermutationChromosome chromosome)
         {
             if (chromosome == null) return null;
             if (chromosome.Genes.Length < 2) return null;

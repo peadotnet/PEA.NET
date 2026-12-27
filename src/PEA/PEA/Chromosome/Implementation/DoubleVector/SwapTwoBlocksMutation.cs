@@ -13,7 +13,7 @@ namespace Pea.Chromosome.Implementation.DoubleVector
 
         public IChromosome Mutate(IChromosome chromosome)
         {
-            var genes = chromosome as DoubleVectorChromosome;
+            var genes = (DoubleVectorChromosome)chromosome;
             var length = genes.Genes.Length;
 
             int blockSize = ParameterSet.GetInt(ParameterNames.BlockSize);

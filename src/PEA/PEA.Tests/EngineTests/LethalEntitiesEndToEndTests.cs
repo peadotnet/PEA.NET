@@ -31,14 +31,14 @@ namespace Pea.Tests.EngineTests
 
             await runner.Run(SettingsEvaluatedBy<OddFirstGeneIsLethalEvaluation>(), new TestInitData());
 
-            var engine = (IslandEngine)runner.Engine;
+            var engine = (IslandEngine)runner.Engine!;
             engine.Algorithm.Population.Members().Should().NotBeEmpty().And.OnlyContain(entity => !entity.IsLethal);
         }
 
         [Fact]
         public async Task GivenEvaluationRejectingSomeEntities_WhenRunning_ThenTheBestsHoldNoLethalEntity()
         {
-            var result = await new IslandLocalRunner().Run(SettingsEvaluatedBy<OddFirstGeneIsLethalEvaluation>(), new TestInitData());
+            var result = await LocalRun.Start(SettingsEvaluatedBy<OddFirstGeneIsLethalEvaluation>(), new TestInitData());
 
             result.BestSolutions.Should().NotBeEmpty().And.OnlyContain(entity => !entity.IsLethal);
         }
@@ -46,7 +46,7 @@ namespace Pea.Tests.EngineTests
         [Fact]
         public async Task GivenEvaluationRejectingEveryEntity_WhenRunning_ThenTheStopReasonMentionsLethalEntities()
         {
-            var result = await new IslandLocalRunner().Run(SettingsEvaluatedBy<EveryEntityIsLethalEvaluation>(), new TestInitData());
+            var result = await LocalRun.Start(SettingsEvaluatedBy<EveryEntityIsLethalEvaluation>(), new TestInitData());
 
             result.BestSolutions.Should().BeEmpty();
             result.StopReasons.Should().ContainSingle().Which.Should().Contain("lethal");
@@ -57,7 +57,7 @@ namespace Pea.Tests.EngineTests
         {
             var settings = SettingsEvaluatedBy<LethalAfterInitializationEvaluation>(new RestartAtSecondIteration());
 
-            var result = await new IslandLocalRunner().Run(settings, new TestInitData());
+            var result = await LocalRun.Start(settings, new TestInitData());
 
             result.StopReasons.Should().ContainSingle().Which.Should().Contain("lethal");
         }

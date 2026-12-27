@@ -5,7 +5,7 @@ namespace Pea.Chromosome.Implementation.BitVector
 {
 	public abstract class BitVectorCrossoverBase : BitVectorOperationBase, ICrossover<BitVectorChromosome>
 	{
-		protected BitVectorCrossoverBase(IRandom random, IParameterSet parameterSet, IList<IConflictDetector> conflictDetectors = null) 
+		protected BitVectorCrossoverBase(IRandom random, IParameterSet parameterSet, IList<IConflictDetector>? conflictDetectors = null) 
 			: base(random, parameterSet, conflictDetectors)
 		{
 		}

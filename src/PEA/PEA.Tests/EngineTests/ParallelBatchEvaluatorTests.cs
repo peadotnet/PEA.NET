@@ -165,7 +165,7 @@ namespace Pea.Tests.EngineTests
             var entities = Entities(100);
             using (var batch = new ParallelBatchEvaluator(evaluators))
             {
-                WarmUpWithTheCallerWaitingOnce(batch, entities, meter);
+                WarmUpWithEveryThreadWaitingOnce(batch, entities, meter);
                 EvaluateBatches(batch, entities, meter, 1, warmUpBatches - 1);
                 var before = GC.GetAllocatedBytesForCurrentThread();
                 EvaluateBatches(batch, entities, meter, warmUpBatches, measuredBatches);
@@ -177,12 +177,15 @@ namespace Pea.Tests.EngineTests
             meter.AllocatedPerThreadBetween(warmUpBatches - 1, warmUpBatches + measuredBatches - 1).Should().OnlyContain(bytes => bytes == 0);
         }
 
-        private static void WarmUpWithTheCallerWaitingOnce(ParallelBatchEvaluator batch, EntityList entities, AllocationMeter meter)
+        private static void WarmUpWithEveryThreadWaitingOnce(ParallelBatchEvaluator batch, EntityList entities, AllocationMeter meter)
         {
             meter.SlowWorkers = true;
             EvaluateBatches(batch, entities, meter, 0, 1);
             meter.SlowWorkers = false;
+            LetTheWorkersBlockOnTheirStartEvent();
         }
+
+        private static void LetTheWorkersBlockOnTheirStartEvent() => Thread.Sleep(50);
 
         private static void EvaluateBatches(ParallelBatchEvaluator batch, EntityList entities, AllocationMeter meter, int first, int count)
         {

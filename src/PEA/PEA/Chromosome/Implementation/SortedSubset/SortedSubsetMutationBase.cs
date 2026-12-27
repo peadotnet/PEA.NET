@@ -11,9 +11,9 @@ namespace Pea.Chromosome.Implementation.SortedSubset
         {
         }
 
-        public abstract SortedSubsetChromosome Mutate(SortedSubsetChromosome chromosome);
+        public abstract SortedSubsetChromosome? Mutate(SortedSubsetChromosome chromosome);
 
-        public virtual IChromosome Mutate(IChromosome chromosome)
+        public virtual IChromosome? Mutate(IChromosome chromosome)
         {
             var sortedSubsetChromosome = chromosome as SortedSubsetChromosome;
             if (sortedSubsetChromosome == null) throw new ArgumentException(nameof(chromosome));

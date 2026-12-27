@@ -19,27 +19,60 @@ namespace Pea.Engine
 {
     internal class IslandEngine : IEngine
     {
-        internal IAlgorithm Algorithm { get; set; }
+        private IAlgorithm? _algorithm;
+        internal IAlgorithm Algorithm 
+        { 
+            get => _algorithm ?? throw new InvalidOperationException("The Algorithm is not set.");
+            set => _algorithm = value;
+        }
+
+        private IArchive? _archive;
+        internal IArchive Archive
+        {
+            get => _archive ?? throw new InvalidOperationException("The Archive is not set.");
+            set => _archive = value;
+        }
+
+        private IDictionary<string, IList<IConflictDetector>>? _conflictDetectors;
+        public IDictionary<string, IList<IConflictDetector>> ConflictDetectors
+        {
+            get => _conflictDetectors ?? throw new InvalidOperationException("The ConflictDetectors are not set.");
+            set => _conflictDetectors = value;
+        }
+
+        private IReduction? _reduction;
+        public IReduction Reduction
+        {
+            get => _reduction ?? throw new InvalidOperationException("The Reduction is not set.");
+            set => _reduction = value;
+        }
+
+        private IStopCriteria? _stopCriteria;
+        internal IStopCriteria StopCriteria
+        {
+            get => _stopCriteria ?? throw new InvalidOperationException("The StopCriteria is not set.");
+            set => _stopCriteria = value;
+        }
+
         public IRandom Random { get; }
         public PeaSettings Settings { get; }
         public ParameterSet Parameters { get; }
+
         internal IFitnessComparer FitnessComparer { get; }
         public int FitnessLength => FitnessComparer.FitnessLength;
-        public IDictionary<string, IList<IConflictDetector>> ConflictDetectors { get; set; }
-        public IReduction Reduction { get; set; }
-        public EvaluationBase Evaluation { get; set; }
-        public IMigrationStrategy MigrationStrategy { get; set; }
-        internal IArchive Archive { get; set; }
+
+        public IMigrationStrategy? MigrationStrategy { get; set; }
+
         private ReadOnlyCollection<EntityBase> _lastSnapshot = new ReadOnlyCollection<EntityBase>(new EntityBase[0]);
-        public IStopCriteria StopCriteria { get; set; }
-        public IRestartStrategy RestartStrategy { get; set; }
-        public LaunchTravelersDelegate LaunchTravelers { get; set; }
+
+        public IRestartStrategy? RestartStrategy { get; set; }
+        public LaunchTravelersDelegate? LaunchTravelers { get; set; }
         public int Iteration { get; set; } = 0;
         public long EvaluatedEntityCount { get; private set; }
 
         private bool _initialization = false;
 
-        public event NewEntitiesMergedToBestDelegate NewEntityMergedToBest;
+        public event NewEntitiesMergedToBestDelegate? NewEntityMergedToBest;
 
         public IslandEngine(IRandom random, PeaSettings settings, ParameterSet parameters, IFitnessComparer fitnessComparer)
         {
@@ -158,7 +191,7 @@ namespace Pea.Engine
             //    FitnessComparer.MergeToBests(Algorithm.Population.Bests, traveler);
             //}
 
-            if (MigrationStrategy.TravelerReceptionDecision(Algorithm.Population))
+            if (MigrationStrategy != null && MigrationStrategy.TravelerReceptionDecision(Algorithm.Population))
             {
                 MigrationStrategy.InsertMigrants(Algorithm.Population, travelers);
             }

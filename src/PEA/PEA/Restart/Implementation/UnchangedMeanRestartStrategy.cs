@@ -15,7 +15,7 @@ namespace Pea.Restart.Implementation
 
         int LastChangedIteration = 0;
 
-        IStatisticsArray LastVariances;
+        IStatisticsArray? LastVariances;
 
         public UnchangedMeanRestartStrategy()
         {
