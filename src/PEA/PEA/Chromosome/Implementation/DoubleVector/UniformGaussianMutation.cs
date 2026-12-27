@@ -12,7 +12,7 @@ namespace Pea.Chromosome.Implementation.DoubleVector
 
         public IChromosome Mutate(IChromosome chromosome)
         {
-            var genes = chromosome as DoubleVectorChromosome;
+            var genes = (DoubleVectorChromosome)chromosome;
             var length = genes.Genes.Length;
 
             var mutationProbability = ParameterSet.GetValue(ParameterNames.MutationProbability);

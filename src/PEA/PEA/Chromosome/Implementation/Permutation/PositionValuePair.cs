@@ -18,7 +18,7 @@ namespace Pea.Chromosome.Implementation.Permutation
         {
             private ComparerByPosition() { }
 
-            private static ComparerByPosition _instance;
+            private static ComparerByPosition? _instance;
             public static ComparerByPosition Instance
             {
                 get

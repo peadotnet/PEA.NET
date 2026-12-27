@@ -10,13 +10,37 @@ namespace Pea.Algorithm.Implementation
 {
     public abstract class GeneticAlgorithmBase : IGeneticAlgorithm
     {
+        private IEntityCrossover? _entityCrossover;
+        public IEntityCrossover EntityCrossover
+        {
+            get => _entityCrossover ?? throw new InvalidOperationException("The EntityCrossover is not set.");
+            set => _entityCrossover = value;
+        }
+
+        private IEntityMutation? _entityMutation;
+        public IEntityMutation EntityMutation
+        {
+            get => _entityMutation ?? throw new InvalidOperationException("The EntityMutation is not set.");
+            set => _entityMutation = value;
+        }
+
+        private IProvider<IReplacement>? _replacements;
+        public IProvider<IReplacement> Replacements
+        {
+            get => _replacements ?? throw new InvalidOperationException("The Replacements is not set.");
+            set => _replacements = value;
+        }
+
+        private IProvider<ISelection>? _selections;
+        public IProvider<ISelection> Selections
+        {
+            get => _selections ?? throw new InvalidOperationException("The Selections is not set.");
+            set => _selections = value;
+        }
+
         public IPopulation Population { get; protected set; }
         protected ParameterSet Parameters { get; } = new ParameterSet();
         public IProvider<IEntityCreator> EntityCreators { get; }
-        public IProvider<ISelection> Selections { get; set; }
-        public IEntityCrossover EntityCrossover { get; set; }
-        public IEntityMutation EntityMutation { get; set; }
-        public IProvider<IReplacement> Replacements { get; set; }
 
         private Action<IEntityList> _mergeToBests;
         private readonly Func<StopDecision> _makeStopDecision;
@@ -75,25 +99,27 @@ namespace Pea.Algorithm.Implementation
 
         public abstract StopDecision RunOnce();
 
-        private EvaluationDelegate _evaluate;
+        private EvaluationDelegate? _evaluate;
 
         public void SetEvaluationCallback(EvaluationDelegate evaluationCallback)
         {
             _evaluate = evaluationCallback;
         }
 
+        protected IEntityList Evaluate(IEntityList population)
+        {
+            if (population.Count == 0) return population;
+            if (_evaluate == null) throw new InvalidOperationException("The evaluation callback is not set.");
+
+            return _evaluate(population);
+        }
+
+
         protected EntityBase CreateEntity()
         {
             var creator = EntityCreators.GetOne();
             var entity = creator.CreateEntity();
             return entity;
-        }
-
-        protected IEntityList Evaluate(IEntityList population)
-        {
-            if (population.Count == 0) return population;
-
-            return _evaluate(population);
         }
 
         protected void MergeToBests(IEntityList entities)

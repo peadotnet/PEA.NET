@@ -11,14 +11,12 @@ namespace Pea.Engine
 {
     public class IslandLocalRunner
     {
-        ParallelBatchEvaluator BatchEvaluator;
+        ParallelBatchEvaluator? BatchEvaluator;
         MultiKey Key;
         int FitnessLength;
-        public IEngine Engine;
+        public IEngine? Engine { get; set; }
 
-        public event NewEntitiesMergedToBestDelegate NewEntitiesMergedToBest;
-
-        public async Task<PeaResult> Run(PeaSettings settings, IEvaluationInitData initData, LaunchTravelersDelegate launchTravelers = null)
+        public async Task<PeaResult> Run(PeaSettings settings, IEvaluationInitData initData, LaunchTravelersDelegate? launchTravelers = null)
         {
             return await Task.Run(() =>
             {
@@ -30,16 +28,17 @@ namespace Pea.Engine
                 Key = new MultiKey(keys);
 
                 Engine = IslandEngineFactory.Create(Key, settings, settings.Seed);
+                Engine.SetEvaluationCallback(Evaluate);
+
                 FitnessLength = Engine.FitnessLength;
 
                 AddCallbackEvents(Engine, settings.NewEntityMergedToBest);
                 if (launchTravelers != null) Engine.LaunchTravelers += launchTravelers;
 
-                var evaluators = CreateEvaluators(settings, initData);
+                var evaluators = CreateEvaluators(Engine, settings, initData);
                 BatchEvaluator = new ParallelBatchEvaluator(evaluators);
                 try
                 {
-                    Engine.SetEvaluationCallback(Evaluate);
                     Engine.Init(initData);
 
                     StopDecision stopDecision;
@@ -63,15 +62,15 @@ namespace Pea.Engine
             });
         }
 
-        private EvaluationBase[] CreateEvaluators(PeaSettings settings, IEvaluationInitData initData)
+        private EvaluationBase[] CreateEvaluators(IEngine engine, PeaSettings settings, IEvaluationInitData initData)
         {
-            var evaluatorsCount = Engine.Parameters.GetInt(ParameterNames.EvaluatorsCount);
+            var evaluatorsCount = engine.Parameters.GetInt(ParameterNames.EvaluatorsCount);
             if (evaluatorsCount < 1) throw new ArgumentOutOfRangeException(nameof(settings), evaluatorsCount, "EvaluatorsCount must be at least 1.");
 
             var evaluators = new EvaluationBase[evaluatorsCount];
             for (int i = 0; i < evaluatorsCount; i++)
             {
-                var evaluator = (EvaluationBase)TypeLoader.CreateInstance(settings.Evaluation, Engine.Parameters);
+                var evaluator = (EvaluationBase)TypeLoader.CreateInstance(settings.Evaluation, engine.Parameters);
                 evaluator.Init(initData);
                 evaluators[i] = evaluator;
             }
@@ -89,15 +88,17 @@ namespace Pea.Engine
             }
         }
 
-        public IEntityList Evaluate(IEntityList entityList)
+        private IEntityList Evaluate(IEntityList entityList)
         {
-            BatchEvaluator.Evaluate(entityList, FitnessLength);
+            BatchEvaluator!.Evaluate(entityList, FitnessLength);
             return entityList;
         }
 
         public IEvolutionStateReportData GetCurrentState()
         {
-            return Engine?.GetCurrentState();
+            if (Engine == null) throw new InvalidOperationException("Runner is not started yet.");
+
+            return Engine.GetCurrentState();
         }
     }
 }

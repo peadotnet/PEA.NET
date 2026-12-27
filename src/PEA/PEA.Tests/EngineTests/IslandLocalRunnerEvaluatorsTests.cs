@@ -25,7 +25,7 @@ namespace Pea.Tests.EngineTests
         {
             var data = new RecordingInitData();
 
-            await new IslandLocalRunner().Run(Settings<CountingEvaluation>(), data);
+            await LocalRun.Start(Settings<CountingEvaluation>(), data);
 
             data.InitCount.Should().Be(1);
         }
@@ -35,7 +35,7 @@ namespace Pea.Tests.EngineTests
         {
             var data = new RecordingInitData();
 
-            await new IslandLocalRunner().Run(Settings<CountingEvaluation>(evaluatorsCount: 4), data);
+            await LocalRun.Start(Settings<CountingEvaluation>(evaluatorsCount: 4), data);
 
             data.InitCount.Should().Be(4);
         }
@@ -43,9 +43,9 @@ namespace Pea.Tests.EngineTests
         [Fact]
         public async Task GivenFourEvaluators_WhenRunning_ThenTheBestsEqualTheSingleEvaluatorRun()
         {
-            var single = await new IslandLocalRunner().Run(Settings<CountingEvaluation>(evaluatorsCount: 1), new RecordingInitData());
+            var single = await LocalRun.Start(Settings<CountingEvaluation>(evaluatorsCount: 1), new RecordingInitData());
 
-            var parallel = await new IslandLocalRunner().Run(Settings<CountingEvaluation>(evaluatorsCount: 4), new RecordingInitData());
+            var parallel = await LocalRun.Start(Settings<CountingEvaluation>(evaluatorsCount: 4), new RecordingInitData());
 
             Fingerprint(parallel.BestSolutions).Should().Equal(Fingerprint(single.BestSolutions));
         }
@@ -55,7 +55,7 @@ namespace Pea.Tests.EngineTests
         {
             var data = new RecordingInitData();
 
-            await new IslandLocalRunner().Run(Settings<CountingEvaluation>(evaluatorsCount: 4), data);
+            await LocalRun.Start(Settings<CountingEvaluation>(evaluatorsCount: 4), data);
 
             var threadsPerEvaluator = data.Usages.GroupBy(usage => usage.Evaluator).ToDictionary(group => group.Key, group => group.Select(usage => usage.Thread).Distinct().Count());
             threadsPerEvaluator.Keys.Should().BeEquivalentTo(new[] { 0, 1, 2, 3 });
@@ -66,7 +66,7 @@ namespace Pea.Tests.EngineTests
         [Fact]
         public async Task GivenZeroEvaluators_WhenRunning_ThenTheSettingsAreReportedOutOfRange()
         {
-            Func<Task> run = () => new IslandLocalRunner().Run(Settings<CountingEvaluation>(evaluatorsCount: 0), new RecordingInitData());
+            Func<Task> run = () => LocalRun.Start(Settings<CountingEvaluation>(evaluatorsCount: 0), new RecordingInitData());
 
             await run.Should().ThrowAsync<ArgumentOutOfRangeException>().WithParameterName("settings");
         }
@@ -76,7 +76,7 @@ namespace Pea.Tests.EngineTests
         {
             var data = new RecordingInitData();
 
-            await new IslandLocalRunner().Run(Settings<CountingEvaluation>(evaluatorsCount: 4), data);
+            await LocalRun.Start(Settings<CountingEvaluation>(evaluatorsCount: 4), data);
 
             var workers = data.Usages.Select(usage => usage.Thread).Where(thread => !thread.IsThreadPoolThread).Distinct().ToList();
             workers.Should().HaveCount(3).And.OnlyContain(thread => !thread.IsAlive);
@@ -85,7 +85,7 @@ namespace Pea.Tests.EngineTests
         [Fact]
         public async Task GivenEvaluatorThrowingOnAWorker_WhenRunning_ThenRunThrowsTheOriginalException()
         {
-            Func<Task> run = () => new IslandLocalRunner().Run(Settings<SecondEvaluatorThrowsEvaluation>(evaluatorsCount: 2), new RecordingInitData());
+            Func<Task> run = () => LocalRun.Start(Settings<SecondEvaluatorThrowsEvaluation>(evaluatorsCount: 2), new RecordingInitData());
 
             await run.Should().ThrowExactlyAsync<InvalidTimeZoneException>().WithMessage("second evaluator");
         }
@@ -97,7 +97,7 @@ namespace Pea.Tests.EngineTests
         {
             var data = new RecordingInitData();
 
-            var result = await new IslandLocalRunner().Run(Settings<CountingEvaluation>(evaluatorsCount), data);
+            var result = await LocalRun.Start(Settings<CountingEvaluation>(evaluatorsCount), data);
 
             result.EvaluatedEntityCount.Should().BePositive().And.Be(data.Evaluations);
         }
@@ -119,7 +119,7 @@ namespace Pea.Tests.EngineTests
             var settings = Settings<CountingEvaluation>();
             settings.NewEntityMergedToBest.Add(report => reported.Add(report.EvaluatedEntityCount));
 
-            var result = await new IslandLocalRunner().Run(settings, new RecordingInitData());
+            var result = await LocalRun.Start(settings, new RecordingInitData());
 
             reported.Should().NotBeEmpty().And.OnlyContain(count => count > 0 && count <= result.EvaluatedEntityCount);
         }

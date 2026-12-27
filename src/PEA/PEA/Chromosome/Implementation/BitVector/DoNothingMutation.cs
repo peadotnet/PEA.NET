@@ -5,7 +5,7 @@ namespace Pea.Chromosome.Implementation.BitVector
 {
 	public class DoNothingMutation : BitVectorMutationBase
 	{
-		public DoNothingMutation(IRandom random, IParameterSet parameterSet, IList<IConflictDetector> conflictDetectors = null) 
+		public DoNothingMutation(IRandom random, IParameterSet parameterSet, IList<IConflictDetector>? conflictDetectors = null) 
 			: base(random, parameterSet, conflictDetectors)
 		{
 		}

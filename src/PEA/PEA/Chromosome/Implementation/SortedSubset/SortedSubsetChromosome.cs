@@ -13,9 +13,7 @@ namespace Pea.Chromosome.Implementation.SortedSubset
 
         public List<double> GeneratedRandoms = new List<double>();
 
-        private SortedSubsetChromosome() { }
-
-        public SortedSubsetChromosome(ICollection<ICollection<int>> sections) : this()
+        public SortedSubsetChromosome(ICollection<ICollection<int>> sections)
         {
             if (sections == null) throw new ArgumentNullException(nameof(sections));
 

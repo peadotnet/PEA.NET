@@ -6,9 +6,14 @@ namespace Pea.Chromosome.Implementation.Permutation
 {
     public class PrecedenceMatrixModel : PermutationOperatorBase, IProbabilisticModel<PermutationChromosome>
     {
-        public double[,] PrecedenceMatrix { get; private set; }
+        private double[,]? _precedenceMatrix;
+        internal double[,] PrecedenceMatrix
+        {
+            get => _precedenceMatrix ?? throw new InvalidOperationException("Precedence matrix is not inicialised yet.");
+            private set => _precedenceMatrix = value;
+        }
 
-        public PrecedenceMatrixModel(IRandom random, IParameterSet parameterSet, IList<IConflictDetector> conflictDetectors = null) 
+        public PrecedenceMatrixModel(IRandom random, IParameterSet parameterSet, IList<IConflictDetector>? conflictDetectors = null) 
             : base(random, parameterSet, conflictDetectors)
         {
         }
@@ -37,9 +42,9 @@ namespace Pea.Chromosome.Implementation.Permutation
         {
             var length = genes.Length;
 
-            if (PrecedenceMatrix == null) PrecedenceMatrix = new double[length, length];
+            if (_precedenceMatrix == null) _precedenceMatrix = new double[length, length];
 
-            if (PrecedenceMatrix.GetLength(0) != genes.Length) throw new ApplicationException("The size of the chromosome is different from the probabilistic model.");
+            if (_precedenceMatrix.GetLength(0) != genes.Length) throw new ApplicationException("The size of the chromosome is different from the probabilistic model.");
 
             for (int i = 0; i < length; i++)
             {
@@ -48,7 +53,7 @@ namespace Pea.Chromosome.Implementation.Permutation
                     var difference = Difference(i, j, length);
                     if (difference > 0)
                     {
-                        PrecedenceMatrix[i, j] += sign / difference;
+                        _precedenceMatrix[i, j] += sign / difference;
                     }
                 }
             }
@@ -64,6 +69,8 @@ namespace Pea.Chromosome.Implementation.Permutation
 
         public IChromosome GetSample()
         {
+            if (PrecedenceMatrix == null) throw new InvalidOperationException("Precedence matrix is not inicialised yet.");
+
             var length = PrecedenceMatrix.GetLength(0);
             var precedences = new double[length];
 
@@ -75,7 +82,7 @@ namespace Pea.Chromosome.Implementation.Permutation
                 }
             }
 
-            var result = new PermutationChromosome();
+            var result = new PermutationChromosome(new int[length]);
             return result;
         }
 

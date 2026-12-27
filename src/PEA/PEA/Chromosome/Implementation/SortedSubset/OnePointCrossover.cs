@@ -15,8 +15,8 @@ namespace Pea.Chromosome.Implementation.SortedSubset
         {
             var children = new List<IChromosome>();
 
-            var parent1 = iparent0 as SortedSubsetChromosome;
-            var parent2 = iparent1 as SortedSubsetChromosome;
+            var parent1 = (SortedSubsetChromosome)iparent0;
+            var parent2 = (SortedSubsetChromosome)iparent1;
 
             var sectionsCount = parent1.Sections.Length > parent2.Sections.Length
                 ? parent1.Sections.Length 
@@ -110,7 +110,7 @@ namespace Pea.Chromosome.Implementation.SortedSubset
         /// <returns></returns>
         public int[] MergeSections(int[] sectionForLeft, int leftEndPosition, int[] sectionForRight, int rightStartPosition, ref bool childConflicted)
         {
-            if (childConflicted) return null;
+            if (childConflicted) return Array.Empty<int>();
 
             int? geneValue = (rightStartPosition < sectionForRight.Length)
                 ? sectionForRight[rightStartPosition] as int?
@@ -119,7 +119,7 @@ namespace Pea.Chromosome.Implementation.SortedSubset
             if (ConflictDetectedWithLeftNeighbor(sectionForLeft, leftEndPosition, geneValue))
                 childConflicted = true;
 
-            if (childConflicted) return null;
+            if (childConflicted) return Array.Empty<int>();
 
             var rightLength = sectionForRight.Length - rightStartPosition;
 

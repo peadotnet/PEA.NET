@@ -39,7 +39,7 @@ namespace Pea.Migration.Implementation
 
         public override IEntityList InsertMigrants(IPopulation population, IEntityList travelers)
         {
-            Reinsertion.Replace(population, travelers, null, population);
+            Reinsertion.Replace(population, travelers, new EntityList(0) , population);
             return population;
         }
     }

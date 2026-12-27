@@ -8,9 +8,14 @@ namespace Pea.Chromosome.Implementation.Permutation
 {
     public class PermutationUnivariateModel : PermutationOperatorBase, IProbabilisticModel
     {
-        public RunningVariance[] Variances { get; private set; }
+        private RunningVariance[]? _variances;
+        internal RunningVariance[] Variances
+        {
+            get => _variances ?? throw new InvalidOperationException("The probabilistic model is uninitialized.");
+            private set => _variances = value;
+        }
 
-        protected PermutationUnivariateModel(IRandom random, IParameterSet parameterSet, IList<IConflictDetector> conflictDetectors = null) 
+        protected PermutationUnivariateModel(IRandom random, IParameterSet parameterSet, IList<IConflictDetector>? conflictDetectors = null) 
             : base(random, parameterSet, conflictDetectors)
         {
         }
@@ -20,22 +25,22 @@ namespace Pea.Chromosome.Implementation.Permutation
             var genes = ((PermutationChromosome)chromosome).Genes;
             int length = genes.Length;
 
-            if (Variances == null) InitVariances(length);
+            if (_variances == null) _variances = InitVariances(length);
 
             for (int i = 0; i < length; i++)
             {
-                Variances[genes[i]].Add(i);
+                _variances[genes[i]].Add(i);
             }
-
         }
 
-        private void InitVariances(int length)
+        private static RunningVariance[] InitVariances(int length)
         {
-            Variances = new RunningVariance[length];
+            var variances = new RunningVariance[length];
             for (int i = 0; i < length; i++)
             {
-                Variances[i] = new RunningVariance();
+                variances[i] = new RunningVariance();
             }
+            return variances;
         }
 
         public void Remove(IChromosome chromosome)
@@ -64,13 +69,13 @@ namespace Pea.Chromosome.Implementation.Permutation
         public IChromosome GetSample()
         {
             //TODO: Unit tests!
-            var length = Variances.Length;
+            var length = Variances?.Length ?? 0;
             var positions = new List<PositionValuePair<double>>();
 
             for (int i = 0; i < length; i++)
             {
-                var mean = Variances[i].Mean;
-                var deviation = Variances[i].Deviation;
+                var mean = Variances?[i].Mean ?? 0;
+                var deviation = Variances?[i].Deviation ?? 0;
 
                 var position = Random.GetGaussian(mean, deviation);
                 positions.Add(new PositionValuePair<double>(position, i));

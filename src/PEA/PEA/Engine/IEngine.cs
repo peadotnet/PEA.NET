@@ -14,13 +14,12 @@ namespace Pea.Engine
     {
         int Iteration { get; set; }
         
-        LaunchTravelersDelegate LaunchTravelers { get; set; }
+        LaunchTravelersDelegate? LaunchTravelers { get; set; }
 
         event NewEntitiesMergedToBestDelegate NewEntityMergedToBest;
 
         IRandom Random { get; }
         IReduction Reduction { get; set; }
-        EvaluationBase Evaluation { get; set; }
         ParameterSet Parameters { get; }
         int FitnessLength { get; }
 

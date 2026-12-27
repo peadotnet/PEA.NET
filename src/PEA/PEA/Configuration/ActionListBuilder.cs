@@ -4,6 +4,8 @@ using Pea.Configuration.Implementation;
 
 namespace Pea.Configuration
 {
+
+    //TODO: Review BuildAction methodology
     public class ActionListBuilder<T, AC>: SubProblemBuilder where T: class where AC : SubProblemBuilder
     {
         protected List<IBuildAction> ActionList;

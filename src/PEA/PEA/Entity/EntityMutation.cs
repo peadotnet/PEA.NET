@@ -44,16 +44,17 @@ namespace Pea.Entity
             {
                 var key = _chromosomeNames[i];
                 var chromosome = entity.Chromosomes[key];
-                IChromosome mutatedChromosome = null;
-                IMutation mutation = null;
+                IChromosome? mutatedChromosome = null;
+                IMutation mutation;
 
                 var provider = MutationProviders[key];
 
-                while (mutatedChromosome == null)
+                do
                 {
                     mutation = provider.GetOne();
                     mutatedChromosome = mutation.Mutate(chromosome);
                 }
+                while (mutatedChromosome == null);
 
                 entity.Chromosomes[key] = mutatedChromosome;
                 entity.LastMutations[key] = mutation.GetType().Name;

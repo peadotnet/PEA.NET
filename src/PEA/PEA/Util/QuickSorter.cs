@@ -5,7 +5,7 @@ namespace Pea.Util
 {
     public class QuickSorter<T> : ISorter<T>
     {
-        public bool IsSorted(IList<T> list, int firstIndex, int lastIndex, IComparer<T> comparer = null)
+        public bool IsSorted(IList<T> list, int firstIndex, int lastIndex, IComparer<T>? comparer = null)
         {
             if ((comparer == null) && !typeof(IComparable).IsAssignableFrom(typeof(T))) throw new ArgumentNullException(nameof(comparer));
 
@@ -79,9 +79,12 @@ namespace Pea.Util
 
         private static int Compare(IComparer<T> comparer, T firstValue, T lastValue)
         {
+            if (firstValue == null) throw new ArgumentNullException(nameof(firstValue));
+            if (lastValue == null) throw new ArgumentNullException(nameof(lastValue));
+
             if (comparer == null)
             {
-                return ((IComparable) firstValue).CompareTo(lastValue);
+                return ((IComparable)firstValue).CompareTo(lastValue);
             }
             else
             {

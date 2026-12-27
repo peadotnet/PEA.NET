@@ -11,7 +11,7 @@ namespace Pea.Chromosome.Implementation.SortedSubset
         {
         }
 
-        public override SortedSubsetChromosome Mutate(SortedSubsetChromosome chromosome)
+        public override SortedSubsetChromosome? Mutate(SortedSubsetChromosome chromosome)
         {
             if (chromosome == null) return null;
             if (chromosome.Sections.Length < 2) return null;
@@ -40,7 +40,7 @@ namespace Pea.Chromosome.Implementation.SortedSubset
             return chromosome;
         }
 
-        private GenePosition GetTargetSection(SortedSubsetChromosome chromosome, int sectionToEliminate, int geneValue)
+        private GenePosition? GetTargetSection(SortedSubsetChromosome chromosome, int sectionToEliminate, int geneValue)
         {
             List<GenePosition> fitSections = new List<GenePosition>();
             for (int s = 0; s < chromosome.Sections.Length; s++)

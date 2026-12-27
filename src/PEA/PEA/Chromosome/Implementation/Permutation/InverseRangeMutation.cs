@@ -1,15 +1,15 @@
-﻿using System.Collections.Generic;
-using Pea.Rnd;
+﻿using Pea.Rnd;
+using System.Collections.Generic;
 
 namespace Pea.Chromosome.Implementation.Permutation
 {
     public class InverseRangeMutation : PermutationMutationBase
     {
-        public InverseRangeMutation(IRandom random, IParameterSet parameterSet, IList<IConflictDetector> conflictDetectors = null) : base(random, parameterSet, conflictDetectors)
+        public InverseRangeMutation(IRandom random, IParameterSet parameterSet, IList<IConflictDetector>? conflictDetectors = null) : base(random, parameterSet, conflictDetectors)
         {
         }
 
-        public override PermutationChromosome Mutate(PermutationChromosome chromosome)
+        public override PermutationChromosome? Mutate(PermutationChromosome chromosome)
         {
             if (chromosome == null) return null;
             if (chromosome.Genes.Length < 2) return null;

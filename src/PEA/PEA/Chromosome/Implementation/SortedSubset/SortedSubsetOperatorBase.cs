@@ -227,7 +227,7 @@ namespace Pea.Chromosome.Implementation.SortedSubset
 
         public int[] MergeSections(int[] section1, GeneRange range1, int[] section2, GeneRange range2, ref bool childConflicted)
         {
-            if (childConflicted) return null;
+            if (childConflicted) return Array.Empty<int>();
             int? geneValue0 = null;
             int? geneValue1 = null;
 
@@ -243,7 +243,7 @@ namespace Pea.Chromosome.Implementation.SortedSubset
             if (ConflictDetectedWithRightNeighbor(section1, range1.LastPosition, geneValue1))
                 childConflicted = true;
 
-            if (childConflicted) return null;
+            if (childConflicted) return Array.Empty<int>();
 
             var innerLength = range2.LastPosition - range2.FirstPosition;
             var rightLength = section1.Length - range1.LastPosition;

@@ -7,7 +7,7 @@ namespace Pea.Chromosome.Implementation.Permutation
 {
     public class Order1Crossover : PermutationCrossoverBase
     {
-        public Order1Crossover(IRandom random, IParameterSet parameterSet, IList<IConflictDetector> conflictDetectors = null) 
+        public Order1Crossover(IRandom random, IParameterSet parameterSet, IList<IConflictDetector>? conflictDetectors = null) 
             : base(random, parameterSet, conflictDetectors)
         {
         }
@@ -16,8 +16,8 @@ namespace Pea.Chromosome.Implementation.Permutation
         {
             var result = new List<IChromosome>();
 
-            var parent1 = iparent0 as PermutationChromosome;
-            var parent2 = iparent1 as PermutationChromosome;
+            var parent1 = (PermutationChromosome)iparent0;
+            var parent2 = (PermutationChromosome)iparent1;
 
             var swapRange = GetSourceRange(parent1);
 

@@ -36,7 +36,7 @@ namespace Pea.Util.Statistics
         {
             private ComparerByMean() { }
 
-            private static ComparerByMean _instance;
+            private static ComparerByMean? _instance;
             public static ComparerByMean Instance
             {
                 get
@@ -56,7 +56,7 @@ namespace Pea.Util.Statistics
         {
             private ComparerByDeviation() { }
 
-            private static ComparerByDeviation _instance;
+            private static ComparerByDeviation? _instance;
 
             public static ComparerByDeviation Instance
             {

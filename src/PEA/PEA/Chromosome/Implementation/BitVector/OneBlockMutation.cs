@@ -5,7 +5,7 @@ namespace Pea.Chromosome.Implementation.BitVector
 {
     public class OneBlockMutation : BitVectorMutationBase
     {
-        public OneBlockMutation(IRandom random, IParameterSet parameterSet, IList<IConflictDetector> conflictDetectors = null)
+        public OneBlockMutation(IRandom random, IParameterSet parameterSet, IList<IConflictDetector>? conflictDetectors = null)
             : base(random, parameterSet, conflictDetectors)
         {
         }

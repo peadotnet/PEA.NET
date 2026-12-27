@@ -1,5 +1,6 @@
 ﻿using Pea.Engine;
 using Pea.Entity;
+using Pea.Migration;
 using Pea.Restart;
 using Pea.Rnd;
 using Pea.StopCriteria;
@@ -10,20 +11,31 @@ namespace Pea.Configuration.Implementation
 {
     public class PeaSettings
     {
+        private Type? _evaluation;
+        public Type Evaluation
+        {
+            get => _evaluation ?? throw new InvalidOperationException("The Evaluation is not set. Call WithEvaluation.");
+            set => _evaluation = value;
+        }
+
+        private IStopCriteria? _stopCriteria;
+        public IStopCriteria StopCriteria
+        {
+            get => _stopCriteria ?? throw new InvalidOperationException("The StopCriteria is not set.");
+            set => _stopCriteria = value;
+        }
+
         public List<SubProblem> SubProblemList { get; set; } = new List<SubProblem>();
         internal FitnessDescription? Fitness { get; set; }
         public List<PeaSettingsNamedValue> ParameterSet { get; set; } = new List<PeaSettingsNamedValue>();
-        public MigrationStrategy MigrationStrategy { get; set; }
+        public IMigrationStrategy? MigrationStrategy { get; set; }
         public Type EntityType { get; set; } = typeof(EntityBase);
-        public Type Evaluation { get; set; }
         public Type Random { get; set; } = typeof(FastRandom);
         public int Seed { get; set; } = 0;
 
         public List<NewEntitiesMergedToBestDelegate> NewEntityMergedToBest { get; set; } = new List<NewEntitiesMergedToBestDelegate>();
 
-        public IStopCriteria StopCriteria { get; set; }
-
-        public IRestartStrategy RestartStrategy { get; set; }
+        public IRestartStrategy? RestartStrategy { get; set; }
 
         public PeaSettings()
         {
@@ -35,12 +47,12 @@ namespace Pea.Configuration.Implementation
         {
             var islandSettings = new PeaSettings()
             {
+                _evaluation = this._evaluation,
+                _stopCriteria = this._stopCriteria,
                 Fitness = this.Fitness,
                 MigrationStrategy = this.MigrationStrategy,
                 EntityType = this.EntityType,
-                Evaluation = this.Evaluation,
                 Random = this.Random,
-                StopCriteria = this.StopCriteria,
                 RestartStrategy = this.RestartStrategy,
                 ParameterSet = this.ParameterSet
             };

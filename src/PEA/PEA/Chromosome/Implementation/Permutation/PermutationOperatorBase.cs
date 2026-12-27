@@ -11,11 +11,11 @@ namespace Pea.Chromosome.Implementation.Permutation
         protected readonly IRandom Random;
         protected readonly IParameterSet ParameterSet;
 
-        protected PermutationOperatorBase(IRandom random, IParameterSet parameterSet, IList<IConflictDetector> conflictDetectors = null)
+        protected PermutationOperatorBase(IRandom random, IParameterSet parameterSet, IList<IConflictDetector>? conflictDetectors = null)
         {
             Random = random;
             ParameterSet = parameterSet;
-            ConflictDetectors = conflictDetectors;
+            ConflictDetectors = conflictDetectors ?? new List<IConflictDetector>();
         }
 
         public GeneRange GetSourceRange(PermutationChromosome chromosome)
